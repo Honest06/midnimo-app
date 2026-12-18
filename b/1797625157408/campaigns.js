@@ -16,6 +16,10 @@ export function createCampaignView(view,fetchCampaigns,route){
   let startX,startY;
   let video;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  // Banners turn by themselves every 6 seconds, but never while someone is touching,
+  // focusing or pointing at them, nor with reduced motion.
+  let lastInteraction=0,autoTimer;
+  const preloaded=new Set();
   function stopVideo(){
     if(!video)return;
     video.pause();
@@ -76,6 +80,7 @@ export function createCampaignView(view,fetchCampaigns,route){
           image.addEventListener('load',()=>picture.querySelector('span')?.replaceWith(image),{once:true});
           image.src=imageUrl(slide);
         }
+        for(const item of slides)if(item.hasPhoto&&!preloaded.has(item.id)){preloaded.add(item.id);new Image().src=imageUrl(item);}
         playVideo();
         if(focused)hero.querySelector('[data-slide-step="'+focused+'"]')?.focus({preventScroll:true});
       }
@@ -116,6 +121,13 @@ export function createCampaignView(view,fetchCampaigns,route){
     const ends=items.map(item=>Date.parse(item.ends)).filter(time=>time>Date.now());
     if(ends.length)expiryTimer=setTimeout(()=>{paint();scheduleExpiry();},Math.min(Math.min(...ends)-Date.now()+10,2147483647));
   }
+  for(const type of ['pointerdown','keydown','focusin'])view.addEventListener(type,event=>{if(event.target.closest?.('#campaign-hero'))lastInteraction=Date.now();},{passive:true});
+  function autoAdvance(){
+    const hero=view.querySelector('#campaign-hero');
+    if(!hero||document.hidden||reducedMotion.matches||Date.now()-lastInteraction<9000)return;
+    if(hero.contains(document.activeElement)||hero.matches(':hover'))return;
+    advance(1,true);
+  }
   view.addEventListener('click',event=>{
     const control=event.target.closest('#campaign-hero button');
     if(!control)return;
@@ -146,5 +158,5 @@ export function createCampaignView(view,fetchCampaigns,route){
   });
   reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)stopVideo();else playVideo();});
   window.addEventListener('online',update);
-  return {leave:stopVideo,show(){paint();scheduleExpiry();update();refreshTimer??=setInterval(update,15000);}};
+  return {leave:stopVideo,show(){paint();scheduleExpiry();update();refreshTimer??=setInterval(update,15000);autoTimer??=setInterval(autoAdvance,6000);}};
 }

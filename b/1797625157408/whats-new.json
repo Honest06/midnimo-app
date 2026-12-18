@@ -1,0 +1,85 @@
+[
+  {
+    "version": "16",
+    "date": "2026-12-18",
+    "items": [
+      {
+        "en": "English is now the app's default language. You can still choose Somali or Arabic at the top.",
+        "so": "English ayaa hadda ah luqadda asalka ah ee app-ka. Weli waxaad dooran kartaa Soomaali ama Carabi xagga sare.",
+        "ar": "الإنجليزية الآن هي لغة التطبيق الافتراضية. لا يزال بإمكانك اختيار الصومالية أو العربية في الأعلى."
+      },
+      {
+        "en": "Zakat calculator: an estimate based on the gold or silver nisab.",
+        "so": "Xisaabiyaha Sakada: qiyaas ku saleysan nisaabka dahabka ama silver-ka.",
+        "ar": "حاسبة الزكاة: تقدير على أساس نصاب الذهب أو الفضة."
+      },
+      {
+        "en": "Savings goals, including 'Save towards this' on every product.",
+        "so": "Hadafyada kaydka, oo ay ku jirto 'U kaydi tan' alaab kasta.",
+        "ar": "أهداف الادخار، ومنها «ادّخر لهذا» في كل منتج."
+      },
+      {
+        "en": "How Murabaha works, in four simple steps.",
+        "so": "Sidee Murabaha u shaqeysaa, afar tallaabo oo fudud.",
+        "ar": "كيف تعمل المرابحة في أربع خطوات بسيطة."
+      }
+    ]
+  },
+  {
+    "version": "15",
+    "date": "2026-12-18",
+    "items": [
+      {
+        "en": "New home page: greeting, search and four quick actions.",
+        "so": "Bog hore oo cusub: salaan, raadin iyo afar fal oo degdeg ah.",
+        "ar": "صفحة رئيسية جديدة: تحية وبحث وأربعة اختصارات سريعة."
+      },
+      {
+        "en": "Large picture banners that turn by themselves, ready for advertising.",
+        "so": "Banners waaweyn oo sawir leh oo is beddela, diyaar u ah xayeysiis.",
+        "ar": "لافتات كبيرة بالصور تتبدل تلقائيًا وجاهزة للإعلانات."
+      },
+      {
+        "en": "Your latest request, E‑Fursad picks, money tips and branches on the home page.",
+        "so": "Codsigaagii ugu dambeeyay, alaabta E‑Fursad, talooyin maaliyadeed iyo laamaha ayaa bogga hore ku jira.",
+        "ar": "آخر طلب لك ومنتجات إي فرصاد ونصائح مالية والفروع في الصفحة الرئيسية."
+      }
+    ]
+  },
+  {
+    "version": "14",
+    "date": "2026-12-18",
+    "items": [
+      {
+        "en": "Live updates: the app checks for a newer version each time it opens and while it is open.",
+        "so": "Cusboonaysiin toos ah: app-ku wuxuu hubiyaa nooc cusub mar kasta oo la furo iyo inta uu furan yahay.",
+        "ar": "تحديثات مباشرة: يتحقق التطبيق من وجود إصدار أحدث عند فتحه وأثناء استخدامه."
+      },
+      {
+        "en": "Compare up to three products side by side.",
+        "so": "Isbarbar dhig ilaa saddex alaabood.",
+        "ar": "قارن حتى ثلاثة منتجات جنبًا إلى جنب."
+      },
+      {
+        "en": "Recently viewed products appear in E‑Fursad.",
+        "so": "Alaabta aad dhowaan eegtay ayaa ka muuqata E‑Fursad.",
+        "ar": "تظهر المنتجات التي شاهدتها مؤخرًا في E‑Fursad."
+      },
+      {
+        "en": "App version and update settings are in Profile.",
+        "so": "Nooca app-ka iyo dejinta cusboonaysiinta waxay ku jiraan Profile.",
+        "ar": "إصدار التطبيق وإعدادات التحديث موجودة في الملف الشخصي."
+      },
+      {
+        "en": "Update banner shows when a new version arrives, with a link to these notes.",
+        "so": "Marka nooc cusub yimaado, farriin ayaa muuqata oo leh link-ga liiskan.",
+        "ar": "يظهر شريط عند وصول إصدار جديد مع رابط لهذه الملاحظات."
+      },
+      {
+        "en": "Updates now arrive over the internet (HTTPS), not only on the same Wi‑Fi.",
+        "so": "Cusboonaysiintu hadda waxay ku timaadaa internetka (HTTPS), ma aha oo keliya isla Wi‑Fi-ga.",
+        "ar": "تصل التحديثات الآن عبر الإنترنت (HTTPS)، وليس فقط عبر شبكة Wi‑Fi نفسها."
+      }
+    ]
+  }
+]

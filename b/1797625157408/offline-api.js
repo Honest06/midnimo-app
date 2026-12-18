@@ -44,7 +44,9 @@ function campaigns() {
   ];
   return list
     .sort((a,b)=>a.position-b.position||(a.id<b.id?-1:a.id>b.id?1:0))
-    .map(({poster,video,sample,...c})=>({...c,starts:null,ends:null,hasPhoto:!!poster,sponsored:false,sample:!!sample,poster,video}));
+    .map(({poster,video,sample,...c})=>({...c,starts:null,ends:null,hasPhoto:!!poster,sponsored:false,sample:!!sample,
+      // Relative to the page: a hosted build lives in a folder (…/midnimo-app/b/<build>/), not at the site root.
+      poster:poster?.replace(/^\//,''),video:video?.replace(/^\//,'')}));
 }
 
 function seedProducts() {
