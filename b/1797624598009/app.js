@@ -7,6 +7,7 @@ import {catalogPage,catalogResults,filtered,currentSection,sectionTitle} from '.
 import {mountOnboarding} from './onboarding.js';
 import { createCampaignView } from './campaigns.js';
 import * as extras from './extras.js';
+import {homePage as homeV15,decorateHome} from './home.js';
 import {startLiveUpdates} from './live-update.js';
 
 const view=document.querySelector('#view');
@@ -165,7 +166,8 @@ async function render(useCatalog=false) {
       if(stamp!==renderId)return;
       products=list;
     }
-    if(active==='home'){view.innerHTML=homePage();campaigns.show();}
+    if(active==='home'){view.innerHTML=homeV15();campaigns.show();
+      decorateHome(view,async()=>products.length?products:(products=await api(auth,'products?summary=1')),readList(savedItemsKey));}
     else if(active==='onboarding'){if(dialog.open)dialog.close();onboarding.open();}
     else if(active==='profile')view.innerHTML=sub==='edit'?profilePage():profileSummary()+extras.updatesPanel();
     else if(active==='compare')view.innerHTML=extras.comparePage(products);
