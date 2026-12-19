@@ -1,5 +1,52 @@
 [
   {
+    "version": "17",
+    "date": "2026-12-19",
+    "items": [
+      {
+        "en": "Business Hub for traders: record daily sales, credit sales, payments, stock and expenses, and see this month’s profit.",
+        "so": "Xarunta Ganacsadaha: diiwaangeli iibka maalinlaha, iibka deynta, lacag-celinta, alaabta iyo kharashka, oo arag faaiidada bishan.",
+        "ar": "مركز التاجر: سجّل المبيعات اليومية والبيع بالآجل والدفعات والبضاعة والمصروفات، واطّلع على ربح هذا الشهر."
+      },
+      {
+        "en": "Books check-up: a simple audit of the month with a six-month chart, findings and a good-practice checklist.",
+        "so": "Hubinta buugaagta: xisaab-xir fudud oo bisha ah oo leh shaxda lix bilood, natiijooyin iyo liiska dhaqamada wanaagsan.",
+        "ar": "مراجعة الدفاتر: تدقيق بسيط للشهر مع رسم لستة أشهر ونتائج وقائمة ممارسات جيدة."
+      },
+      {
+        "en": "Business tips, including honest-trade guidance. Records stay on your phone.",
+        "so": "Talooyin ganacsi, oo ay ku jiraan hanuunka ganacsiga daacadda ah. Diiwaannadu waxay ku jiraan telefoonkaaga.",
+        "ar": "نصائح تجارية، منها إرشادات التجارة الأمينة. تبقى السجلات على هاتفك."
+      }
+    ]
+  },
+  {
+    "version": "16",
+    "date": "2026-12-18",
+    "items": [
+      {
+        "en": "English is now the app's default language. You can still choose Somali or Arabic at the top.",
+        "so": "English ayaa hadda ah luqadda asalka ah ee app-ka. Weli waxaad dooran kartaa Soomaali ama Carabi xagga sare.",
+        "ar": "الإنجليزية الآن هي لغة التطبيق الافتراضية. لا يزال بإمكانك اختيار الصومالية أو العربية في الأعلى."
+      },
+      {
+        "en": "Zakat calculator: an estimate based on the gold or silver nisab.",
+        "so": "Xisaabiyaha Sakada: qiyaas ku saleysan nisaabka dahabka ama silver-ka.",
+        "ar": "حاسبة الزكاة: تقدير على أساس نصاب الذهب أو الفضة."
+      },
+      {
+        "en": "Savings goals, including 'Save towards this' on every product.",
+        "so": "Hadafyada kaydka, oo ay ku jirto 'U kaydi tan' alaab kasta.",
+        "ar": "أهداف الادخار، ومنها «ادّخر لهذا» في كل منتج."
+      },
+      {
+        "en": "How Murabaha works, in four simple steps.",
+        "so": "Sidee Murabaha u shaqeysaa, afar tallaabo oo fudud.",
+        "ar": "كيف تعمل المرابحة في أربع خطوات بسيطة."
+      }
+    ]
+  },
+  {
     "version": "15",
     "date": "2026-12-18",
     "items": [

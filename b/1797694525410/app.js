@@ -8,6 +8,8 @@ import {mountOnboarding} from './onboarding.js';
 import { createCampaignView } from './campaigns.js';
 import * as extras from './extras.js';
 import {homePage as homeV15,decorateHome} from './home.js';
+import * as tools from './tools.js';
+import * as biz from './business.js';
 import {startLiveUpdates} from './live-update.js';
 
 const view=document.querySelector('#view');
@@ -154,14 +156,14 @@ async function render(useCatalog=false) {
   const [active,sub]=route().split('/');
   if(active!=='home')campaigns.leave();
   view.dataset.page=active;
-  const selected=({service:'services',product:'catalog',orders:'help',onboarding:'profile',saved:'catalog',compare:'catalog','whats-new':'profile','my-requests':'help',about:'help',promotions:'home'})[active]||active;
+  const selected=({service:'services',product:'catalog',orders:'help',onboarding:'profile',saved:'catalog',compare:'catalog','whats-new':'profile',zakat:'home',goals:'home','murabaha-guide':'home',business:'home','my-requests':'help',about:'help',promotions:'home'})[active]||active;
   for(const link of document.querySelectorAll('[data-nav]')) {
     if(link.dataset.nav===selected)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   updateSession();
   try {
-    if((active==='catalog'&&!useCatalog)||active==='saved'||active==='compare'||(active==='product'&&!products.length)) {
+    if((active==='catalog'&&!useCatalog)||active==='saved'||active==='compare'||(active==='goals'&&sub&&!products.length)||(active==='product'&&!products.length)) {
       const list=await api(auth,'products?summary=1');
       if(stamp!==renderId)return;
       products=list;
@@ -171,6 +173,10 @@ async function render(useCatalog=false) {
     else if(active==='onboarding'){if(dialog.open)dialog.close();onboarding.open();}
     else if(active==='profile')view.innerHTML=sub==='edit'?profilePage():profileSummary()+extras.updatesPanel();
     else if(active==='compare')view.innerHTML=extras.comparePage(products);
+    else if(active==='zakat'){view.innerHTML=tools.zakatPage();tools.updateZakat(view.querySelector('#zakat-form'));}
+    else if(active==='goals')view.innerHTML=tools.goalsPage(sub?products.find(p=>p.id===sub):null);
+    else if(active==='murabaha-guide')view.innerHTML=tools.murabahaGuide();
+    else if(active==='business'){view.innerHTML=biz.page(sub);biz.syncEntryForm(view.querySelector('#biz-entry'));}
     else if(active==='whats-new'){const html=await extras.whatsNewPage();if(stamp!==renderId)return;view.innerHTML=html;}
     else if(active==='promotions'){view.innerHTML='<a class="back-link" href="#home">‹ '+ui('Home')+'</a><div id="all-promotions"></div>';campaigns.show();}
     else if(active==='services') view.innerHTML=servicesPage();
@@ -203,7 +209,7 @@ async function render(useCatalog=false) {
     else if(active==='product') {
       const product=products.find(p=>p.id===sub);
       view.innerHTML=product?productPage(product,readList(savedItemsKey).includes(product.id),productReturn?.href,productReturn?.title):'<h1>'+ui('Alaabta lama helin')+'</h1><a href="#catalog">'+ui('Ku noqo dukaanka')+'</a>';
-      if(product)extras.decorateProduct(view,product);
+      if(product){extras.decorateProduct(view,product);view.querySelector('.compare-row')?.insertAdjacentHTML('beforeend',tools.saveTowardsLink(product));}
     } else if(active==='orders') {
       const orders=auth.get()?await api(auth,'orders'):null;
       if(stamp!==renderId)return;
@@ -223,6 +229,8 @@ session.addEventListener('click',async ()=>{
   try { await api(auth,'logout',{method:'POST'}); auth.set(null); pendingProduct=null; render(); }catch(e){say(tr(e.message));}
 });
 document.addEventListener('click',async e=>{
+  if(tools.handleToolClick(e.target)){render();return;}
+  const bizClick=biz.handleClick(e.target);if(bizClick){if(bizClick===true)render();return;}
   if(await extras.handleClick(e.target,()=>render(),say))return;
   const b=e.target.closest('button');if(!b)return;
   const {category:filter,buy,register}=b.dataset;
@@ -300,8 +308,14 @@ dialog.addEventListener('submit',async e=>{
   finally{button.disabled=false;}
 });
 let pendingLocation;
+for(const type of ['input','change'])view.addEventListener(type,event=>{const form=event.target.closest?.('#zakat-form');if(form)tools.updateZakat(form);});
+view.addEventListener('change',event=>{if(biz.handleChange(event.target)===true)render();});
 view.addEventListener('submit',event=>{
   if(extras.handleSubmit(event.target)){event.preventDefault();return;}
+  const bizForm=biz.handleSubmit(event.target);
+  if(bizForm){event.preventDefault();if(bizForm===true)render();return;}
+  const tool=tools.handleToolSubmit(event.target);
+  if(tool){event.preventDefault();if(tool===true)render();return;}
   if(event.target.id!=='customer-profile')return;
   event.preventDefault();
   const original=savedProfile();

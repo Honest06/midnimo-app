@@ -1,7 +1,15 @@
 import {so,esc} from './labels.js';
 
 const supported=['so','en','ar'];
-const requested=new URLSearchParams(location.search).get('lang');
+let requested=new URLSearchParams(location.search).get('lang');
+// Version 16 makes English the default. Once per device, a language picked earlier is set
+// aside so the app opens in English; choosing a language afterwards is remembered as before.
+const defaultKey='mmic:language-default';
+if(localStorage.getItem(defaultKey)!=='en'){
+  localStorage.setItem(defaultKey,'en');
+  localStorage.removeItem('mmic:language');
+  if(requested){const url=new URL(location.href);url.searchParams.delete('lang');history.replaceState(history.state,'',url.href);requested=null;}
+}
 const preference=localStorage.getItem('mmic:language');
 export const language=supported.includes(requested)?requested:supported.includes(preference)?preference:'en';
 document.documentElement.lang=language;

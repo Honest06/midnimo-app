@@ -5,6 +5,8 @@ import {language,ui,localizedService} from './i18n.js';
 import {esc} from './labels.js';
 import {services,branches} from './company.js';
 import {productCard} from './customer-views.js';
+import {toolsSection} from './tools.js';
+import {homeCard as businessCard} from './business.js';
 
 const words = {
   'Subax wanaagsan': ['Good morning', 'صباح الخير'],
@@ -88,11 +90,13 @@ export function homePage() {
       [['#services', 'apply', 'Codso maalgelin'], ['#catalog', 'shop', 'E‑Fursad'], ['#my-requests', 'list', 'Codsiyadayda'], ['#help', 'pin', 'Laamaha']]
         .map(([href, glyph, label]) => '<a href="' + href + '"><span>' + icon(glyph) + '</span>' + h(label) + '</a>').join('') +
       '</nav></section>' +
+    businessCard() +
     '<div id="campaign-hero" class="home-banner"></div>' +
     (request ? '<a class="home-request" href="#my-requests"><span class="home-request-icon">' + icon('doc') + '</span><span><small>' + h('Codsigaagii ugu dambeeyay') + ' · ' + h('Codsi tijaabo ah') + '</small>' +
       '<strong>' + (service ? esc(localizedService(service).title) : h('Codsiyadayda')) + '</strong>' +
       '<small>' + h('Tixraac') + ' <bdi>' + esc(request.id) + '</bdi> · ' + esc(when) + '</small></span>' + icon('arrow') + '</a>' : '') +
     '<section class="home-shop" hidden><div class="home-head"><h2>' + h('Ka iibso E‑Fursad') + '</h2><a href="#catalog">' + h('Eeg dhammaan') + '</a></div><div class="home-strip"></div></section>' +
+    toolsSection() +
     '<div id="home-promotions" class="home-promos"></div>' +
     '<section><div class="home-head"><h2>' + h('Adeegyada maalgelinta') + '</h2><a href="#services">' + h('Eeg dhammaan') + '</a></div><div class="home-services">' +
       serviceTiles.map(([id, img]) => { const s = services.find(x => x.id === id); if (!s) return ''; const l = localizedService(s);
