@@ -371,3 +371,93 @@ html[dir=rtl] .home-request>.icon,html[dir=rtl] .home-branch>.icon{transform:sca
 .biz-check{display:flex!important;gap:8px;align-items:flex-start;line-height:1.4;margin-bottom:10px}
 .biz-check input{width:20px;height:20px;flex:none;margin-top:1px}
 .biz-reset{color:#a12b2b;margin:8px 0 20px}
+/* v18 */
+.biz-wide-link{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 14px;margin:0 0 10px;border-radius:16px;background:#fff;border:1px solid var(--line,#e1e8e9);color:inherit;text-decoration:none;min-height:44px}
+.biz-wide-link:not(:has(.icon)){grid-template-columns:1fr}
+.biz-wide-link .icon{width:22px;height:22px;color:#0b3d5c}
+.biz-wide-link strong{display:block;font-size:.92rem}.biz-wide-link small{display:block;font-size:.78rem;color:var(--muted,#526472)}
+.biz-alert{display:block;padding:10px 14px;margin:0 0 10px;border-radius:12px;background:#fdf3d7;color:#7a5a06;text-decoration:none;font-weight:650}
+.biz-tiles a:nth-child(4)>span{background:#f1e6fb;color:#5b2d82}
+.biz-export{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.biz-export small{color:var(--muted,#526472);font-size:.76rem}
+.biz-stock{display:grid;gap:8px;margin:10px 0}
+.biz-stock article.low{border-inline-start:4px solid #e0a43a}
+.biz-stock-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.biz-stock h3{margin:0;font-size:.98rem;overflow-wrap:anywhere}
+.biz-stock p{margin:6px 0;font-size:.86rem}
+.biz-badge{flex:none;padding:3px 9px;border-radius:12px;background:#fdf3d7;color:#7a5a06;font-size:.74rem;font-weight:700}
+.biz-stock-qty{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.biz-stock-qty label{display:grid;gap:4px;font-size:.8rem;flex:1 1 120px}
+.biz-stock-qty input{min-height:40px}
+.hawl-next{display:grid;gap:2px;padding:12px;border-radius:12px;background:#e4f3e9;margin:0 0 12px}
+.hawl-next small{color:var(--muted,#526472)}.hawl-next strong{font-size:1.05rem}
+.hawl-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+[data-zakat-fill]{margin-bottom:8px}
+.backup-file{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;cursor:pointer}
+.backup-file:focus-within{outline:2px solid #0b3d5c;outline-offset:2px}
+
+/* Version 20: brand green from mmic.so (#00852B; 4.6:1 on white, AA for text) and the financing screens. */
+:root,.customer,.staff{--brand:#00852B;--dark:#005c1e}
+.customer .home-hero{background:#00662a}
+.fin-personal{margin:14px 0}.fin-personal-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fin-personal-links a{display:flex;flex-direction:column;gap:3px;min-height:64px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none}
+.fin-personal-links strong{color:var(--brand)}.fin-personal-links small,.fin-hint,.fin-meta{color:var(--muted);font-size:.85rem}
+.fin-list{display:grid;gap:10px}.fin-card{display:block;color:var(--ink);text-decoration:none}.fin-card small{color:var(--muted)}
+.fin-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.fin-next{margin:.5em 0 0;font-size:.92rem}
+.fin-chip{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.78rem;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.fin-chip.sample,.fin-chip.st-draft{background:#f1f1ee;color:#4a4a44;border-color:#d6d6cf}
+.fin-chip.ok,.fin-chip.st-decision,.fin-chip.row-paid,.fin-chip.ag-completed,.fin-chip.cm-resolved{background:#e3f4e7;color:#0b5a23;border-color:#9fd2ac}
+.fin-chip.st-submitted,.fin-chip.st-under_review,.fin-chip.row-upcoming,.fin-chip.ag-active,.fin-chip.cm-received,.fin-chip.cm-in_progress{background:#e8f0fb;color:#1b4a86;border-color:#b5cbea}
+.fin-chip.st-more_info,.fin-chip.st-branch_visit,.fin-chip.row-pending,.fin-chip.row-partial{background:#fff4d6;color:#6b4a00;border-color:#e8c66a}
+.fin-chip.row-overdue,.fin-chip.ag-overdue{background:#fde7e7;color:#8a1414;border-color:#eba3a3}
+.fin-chip.row-pending::before{content:"⏳ "}.fin-chip.row-overdue::before,.fin-chip.ag-overdue::before{content:"! "}.fin-chip.row-paid::before{content:"✓ "}
+.fin-note{font-size:.9rem;color:var(--muted)}.fin-note.strong{color:var(--ink);font-weight:600;border-inline-start:3px solid var(--brand);padding-inline-start:9px}
+.fin-warning{background:#fff4d6;border:1px solid #e8c66a;color:#5a3e00;padding:8px 10px;border-radius:8px;font-size:.9rem}
+.fin-offline{background:#fde7e7;color:#8a1414;padding:8px 10px;border-radius:8px}
+.fin-checklist ul,.fin-terms ul{padding-inline-start:1.2em}.fin-steps-preview{padding-inline-start:1.3em}
+.fin-contracts{display:flex;flex-wrap:wrap;gap:6px}.fin-contracts span{padding:4px 10px;border-radius:16px;background:#e3f4e7;color:#0b5a23;font-weight:600;font-size:.85rem}
+.fin-published blockquote{margin:10px 0;padding:10px 12px;border-inline-start:3px solid var(--brand);background:#f3f8f4}.fin-published blockquote small{display:block;color:var(--muted);margin-top:4px}
+.fin-terms,.fin-published{margin:14px 0}
+.fin-progress{display:flex;list-style:none;padding:0;margin:0 0 12px;gap:4px}.fin-progress li{flex:1;text-align:center;font-size:.7rem;color:var(--muted)}
+.fin-progress li span{display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 auto 3px;border-radius:50%;border:2px solid var(--line);font-weight:700;background:#fff}
+.fin-progress li.done span{background:var(--brand);border-color:var(--brand);color:#fff}.fin-progress li[aria-current] span{border-color:var(--brand);color:var(--brand)}
+.fin-progress li small{display:block;line-height:1.2}@media(max-width:400px){.fin-progress li small{display:none}.fin-progress li[aria-current] small{display:block}}
+#fin-draft label,#fin-respond label,#fin-complaint label{display:grid;gap:4px;margin-bottom:12px;font-weight:600}
+#fin-draft input,#fin-draft select,#fin-respond textarea,#fin-complaint select,#fin-complaint textarea{min-height:46px;padding:10px;border:1px solid #9fb0a7;border-radius:8px;background:#fff;font-weight:400}
+.fin-nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}.fin-nav button{min-width:110px}
+.text-btn{background:none;border:0;color:#8a1414;text-decoration:underline;min-height:44px;padding:0;margin-top:10px}
+.fin-file{position:relative;overflow:hidden;margin-bottom:4px}.visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden}
+.fin-file:focus-within{outline:3px solid #147950;outline-offset:2px}
+.fin-files{padding-inline-start:1.1em}.fin-files small{color:var(--muted)}
+.fin-review{display:grid;gap:0;margin:8px 0}.fin-review>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.fin-review dt{color:var(--muted)}.fin-review dd{margin:0;text-align:end;font-weight:600}
+.fin-track{display:flex;list-style:none;padding:0;gap:6px;margin:10px 0}.fin-track li{flex:1;padding:6px 4px;border-top:4px solid var(--line);font-size:.78rem;color:var(--muted)}
+.fin-track li.done{border-color:var(--brand);color:var(--ink)}.fin-track li.now{font-weight:700}
+.fin-message{background:#fff4d6;border:1px solid #e8c66a;border-radius:8px;padding:10px;margin:10px 0}.fin-message h2{font-size:1rem}
+.fin-history{padding-inline-start:1.1em;font-size:.9rem}
+.fin-table{width:100%;border-collapse:collapse;font-size:.9rem}.fin-table th,.fin-table td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}.fin-table td:nth-child(3){white-space:nowrap}
+.fin-table tr.row-overdue{background:#fff5f5}.fin-table tr.row-pending{background:#fffbea}.fin-table tr.row-paid td{color:var(--muted)}
+.fin-agreement{border-inline-start:4px solid var(--brand)}.fin-agreement.overdue{border-inline-start-color:#b42318}.fin-agreement.completed{border-inline-start-color:#9fb0a7}
+.fin-next-due{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin:10px 0;padding:10px;border-radius:10px;background:#f3f8f4}
+.fin-next-due span:first-child{grid-column:1/-1;color:var(--muted);font-size:.85rem}.fin-next-due strong{font-size:1.35rem}.fin-next-due.big strong{font-size:1.7rem}
+.fin-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.fin-figures div{padding:8px;border:1px solid var(--line);border-radius:8px}.fin-figures dt{font-size:.78rem;color:var(--muted)}.fin-figures dd{margin:0;font-weight:600}
+.fin-payments{list-style:none;padding:0}.fin-payments li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.fin-payments a{min-height:44px;display:inline-flex;align-items:center}
+.fin-confirm{display:flex!important;gap:10px;align-items:flex-start;font-weight:600}.fin-confirm input{width:24px;height:24px;flex-shrink:0;margin-top:2px}
+.fin-receipt h1{font-size:1.5rem}
+.fin-faq details summary{cursor:pointer;font-weight:600;min-height:32px}
+.fin-legacy{margin-top:16px;color:var(--muted)}
+.campaign-scheduled{display:inline-block;margin:0 0 6px;padding:2px 8px;border-radius:12px;background:#e8f0fb;color:#1b4a86;font-size:.72rem;font-weight:700}
+.campaign-pause{min-height:36px;padding:4px 10px;font-size:.8rem;background:#fff;border:1px solid var(--line);color:var(--dark);border-radius:18px}
+@media print{.site-header,.bottom-nav,.back-link,[data-fin-print]{display:none!important}}
+/* v20 touch targets: at least 44 px for carousel controls, pause and filter chips. */
+.customer .campaign-controls button{width:44px;min-height:44px}.customer .campaign-controls .campaign-pause{width:auto;min-height:44px;padding:0 12px}
+.customer .pill{min-height:44px}
+.fin-chip.sample{white-space:normal}
+.customer .shop-banner .campaign-controls [data-slide-step],.customer .shop-banner .campaign-controls .campaign-pause,.customer .home-banner .campaign-controls [data-slide-step]{min-height:44px;min-width:44px}
+.customer .home-promos .campaign-all{min-height:44px;display:inline-flex;align-items:center}
+.customer .shop-row a,.customer .shop-credits a{min-height:44px;display:inline-flex;align-items:center}
+.fin-payments a{gap:.35em}
+.fin-table th:first-child,.fin-table td:first-child{width:2.2em}
+@media(max-width:420px){.fin-table{font-size:.8rem}.fin-table th,.fin-table td{padding:7px 2px}.fin-table .fin-chip{white-space:normal;padding:2px 6px;font-size:.72rem}.fin-table td:nth-child(3){white-space:nowrap}}
+.fin-personal-links a{min-width:0}.fin-personal-links strong{overflow-wrap:anywhere;hyphens:auto}

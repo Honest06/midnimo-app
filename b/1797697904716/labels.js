@@ -2,7 +2,7 @@ export const so = {
   brand:'Midnimo Microfinance', home:'Bogga hore', catalog:'E‑Fursad', about:'Ku saabsan', orders:'Dalabyadayda',
   services:'Adeegyada', branches:'Laamaha', contact:'Nala soo xiriir', login:'Gal koontada', logout:'Ka bax',
   all:'Dhammaan', stock:'Kaydka', available:'Waa la heli karaa', soldOut:'Way dhammaatay', retail:'Qiimaha dukaanka',
-  buy:'Hadda iibso', finance:'E‑Murabaha', pickup:'Ka qaado dukaanka iibiyaha', reference:'Tixraaca dalabka',
+  buy:'Hadda iibso', finance:'Codso E‑Murabaha', pickup:'Ka qaado dukaanka iibiyaha', reference:'Tixraaca dalabka',
   requirements:'Shuruudaha', documents:'Dukumentiyada', sample:'Qoraal tijaabo ah · Sugaya ansixinta Midnimo',
   branchChoose:'Dooro magaalada kuugu dhow', defaultBranch:'Dhammaan laamaha',
   pending:'Sugaya iibiyaha', approved:'La ansixiyey', rejected:'La diiday', confirmed:'Iibiyuhu xaqiijiyey',

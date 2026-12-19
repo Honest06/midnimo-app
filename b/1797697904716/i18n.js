@@ -2,16 +2,16 @@ import {so,esc} from './labels.js';
 
 const supported=['so','en','ar'];
 let requested=new URLSearchParams(location.search).get('lang');
-// Version 16 makes English the default. Once per device, a language picked earlier is set
-// aside so the app opens in English; choosing a language afterwards is remembered as before.
+// Version 20 makes Somali the default again (English stays one tap away). Once per device, a
+// language picked earlier is set aside so the app opens in Somali; a later choice is remembered.
 const defaultKey='mmic:language-default';
-if(localStorage.getItem(defaultKey)!=='en'){
-  localStorage.setItem(defaultKey,'en');
+if(localStorage.getItem(defaultKey)!=='so'){
+  localStorage.setItem(defaultKey,'so');
   localStorage.removeItem('mmic:language');
   if(requested){const url=new URL(location.href);url.searchParams.delete('lang');history.replaceState(history.state,'',url.href);requested=null;}
 }
 const preference=localStorage.getItem('mmic:language');
-export const language=supported.includes(requested)?requested:supported.includes(preference)?preference:'en';
+export const language=supported.includes(requested)?requested:supported.includes(preference)?preference:'so';
 document.documentElement.lang=language;
 document.documentElement.dir=language==='ar'?'rtl':'ltr';
 
@@ -187,6 +187,7 @@ const copy={
   'Qiimaha dukaanka':['Retail price','سعر المتجر'],
   'Hadda iibso':['Buy now','اشتر الآن'],
   'E‑Murabaha':['E‑Murabaha','المرابحة الإلكترونية'],
+  'Codso E‑Murabaha':['Apply for E‑Murabaha','قدّم على المرابحة الإلكترونية'],
   'Gal koontada':['Sign in','تسجيل الدخول'],
   'Ka bax':['Sign out','تسجيل الخروج'],
   'Isdiiwaangeli':['Create account','إنشاء حساب'],

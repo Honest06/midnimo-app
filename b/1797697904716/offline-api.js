@@ -5,6 +5,7 @@
 // This is a demo stand-in, not security: anyone with the device can read the data.
 import {demoListings, shopSlides} from './shop-data.js';
 import {services} from './company.js';
+import {createFinancing, seedDemo} from './financing-core.js';
 
 export const OFFLINE_ORIGIN = 'https://offline.mmic.invalid';
 const STORE_KEY = 'mmic-offline-demo-v1';
@@ -128,6 +129,20 @@ export function createOfflineApi(storage = globalThis.localStorage) {
     save();
     return state;
   }
+  // Version 20: a second demo customer (to show records stay private) and the financing records.
+  // File uploads keep only the name, type and size on the device; the content is checked, then dropped.
+  let financing;
+  async function prepareFinancing() {
+    if (financing) return financing;
+    if (!state.users.some(u => u.id === 'customer2-demo')) {
+      const salt = randomHex(16);
+      state.users.push({id:'customer2-demo', email:'customer2@demo.invalid', role:'customer', salt, alg:'sha256x', hash:await digest(DEMO_PASSWORD, salt)});
+    }
+    state.financing ??= {};
+    financing = createFinancing({state:state.financing, save});
+    if (seedDemo(state.financing)) save(); else save();
+    return financing;
+  }
   const save = () => store.set(JSON.stringify(state));
   const catalog = () => state.products.filter(p=>vendors[p.vendorId]).map(p=>({id:p.id,name:p.name,category:p.category,specs:p.specs,cents:p.cents,stock:p.stock,vendor:vendors[p.vendorId].name,town:vendors[p.vendorId].town}));
 
@@ -142,6 +157,14 @@ export function createOfflineApi(storage = globalThis.localStorage) {
 
   async function handle(method, path, search, headers, data) {
     await load();
+    const fin = await prepareFinancing();
+    if (fin.owns(path)) {
+      const token = headers.get('Authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+      const session = token && state.sessions[token];
+      const user = session && session.expires > Date.now() && state.users.find(u=>u.id===session.uid);
+      check(!token || user, 401, 'Fadlan gal koontadaada.');
+      return fin.handle(method, path, user ? {id:user.id, role:user.role, email:user.email} : null, data);
+    }
     if (path==='/api/campaigns' && method==='GET') return campaigns();
     if (path==='/api/products' && method==='GET') {
       const items = catalog().sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);

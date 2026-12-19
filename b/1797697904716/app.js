@@ -10,7 +10,11 @@ import * as extras from './extras.js';
 import {homePage as homeV15,decorateHome} from './home.js';
 import * as tools from './tools.js';
 import * as biz from './business.js';
+import * as backup from './backup.js';
+import {shopOpen,shopRoutes,shopClosedPage} from './features.js';
 import {startLiveUpdates} from './live-update.js';
+import {mountFinancing,financingRoutes,watchConnection} from './financing-app.js';
+import {personalArea,faq,L as fl} from './financing.js';
 
 const view=document.querySelector('#view');
 const notice=document.querySelector('#notice');
@@ -48,7 +52,8 @@ let renderId=0;
 const route=()=>location.hash.slice(1)||'home';
 const onboarding=mountOnboarding(view,profile=>localStorage.setItem('mmic:customer-profile',JSON.stringify(profile)));
 const campaigns=createCampaignView(view,()=>api({get:()=>null},'campaigns'),route);
-const localNav=[['home',tr('Home')],['services',t.services],['catalog',t.catalog],['help',tr('Caawimo')],['profile',tr('Profile')]];
+// Version 20: four primary tabs. Profile, applications and financing are in the personal area on Home.
+const localNav=[['home',tr('Home')],['services',t.services],['catalog',t.catalog],['help',tr('Caawimo')]].filter(([id])=>shopOpen||id!=='catalog');
 document.querySelector('.bottom-nav').innerHTML=localNav.map(([id,label])=>'<a href="#'+id+'" data-nav="'+id+'">'+icon(id)+label+'</a>').join('');
 
 const languagePicker=document.querySelector('#language');
@@ -117,7 +122,7 @@ function profileSummary(){
     '<div><dt>'+ui('Magaalada')+'</dt><dd><bdi>'+esc(profile.town)+'</bdi></dd></div></dl>'+
     '<a class="primary" href="#profile/edit">'+ui('Wax ka beddel xogta')+'</a></section>'+
     '<nav class="profile-links"><a class="secondary" href="#my-requests">'+ui('Codsiyadayda')+'</a>'+
-    '<a class="secondary" href="#saved">'+ui('Alaabta la kaydiyey')+'</a></nav>';
+    (shopOpen?'<a class="secondary" href="#saved">'+ui('Alaabta la kaydiyey')+'</a>':'')+'</nav>';
 }
 function profilePage(){
   return '<header class="page-intro"><h1>'+ui('Deji xogtaada')+'</h1><p>'+ui('Waxaad magaca, lambarka iyo magaalada kaydin kartaa hal mar. Goobta qalabka waa ikhtiyaari.')+'</p></header>'+
@@ -127,55 +132,34 @@ function profilePage(){
     '<button class="primary">'+ui('Kaydi isbeddelka')+'</button><a href="#profile" class="quiet">'+ui('Ka noqo')+'</a></div>'+
     '<p>'+ui('Xogta tijaabada oo keliya geli.')+'</p></form>';
 }
-function financeRequest(serviceId,product){
-  const service=services.find(item=>item.id===serviceId);
-  if(!service)return;
-  const title=localizedService(service).title;
-  showDialog(tr('Codsiga maalgelinta')+' — '+title,
-    (product?'<p><strong>'+ui(product.name)+'</strong></p>':'')+
-    '<p>'+ui('Xogta tijaabada oo keliya geli.')+'</p>'+
-    '<form id="finance-request" data-key="'+esc(requestKey())+'" data-service="'+esc(serviceId)+'" data-product="'+esc(product?.id)+'">'+
-    profileFields(savedProfile())+'<button class="primary">'+ui('Xaqiiji codsiga')+'</button><p class="form-status" role="status"></p></form>');
-}
-async function finance() {
-  const data=await api(auth,'murabaha');
-  const list=items=>'<ul>'+items.map(x=>'<li>'+ui(x)+'</li>').join('')+'</ul>';
-  showDialog(t.finance,'<div class="murabaha-summary"><strong>'+ui('Hormaris lagama rabo')+'</strong>'+
-    '<p>'+ui('Haddii aad buuxiso shuruudaha oo Midnimo ay xaqiijiso, qalabka waxaad heli kartaa wax ka yar 12 saacadood.')+'</p></div>'+
-    '<h3>'+ui('Shuruudaha E‑Murabaha')+'</h3>'+list([...data.requirements,...data.documents])+
-    '<h3>'+ui('Muddada lacag-bixinta')+'</h3><ul class="murabaha-periods">'+['6 bilood','9 bilood','12 bilood'].map(term=>'<li>'+ui(term)+'</li>').join('')+'</ul>'+
-    '<h3>'+ui('Qiimaha qayb-qaybta ah')+'</h3><p>'+ui('Markaad doorato E‑Murabaha, faa’iidada Murabaha ayaa lagu daraa qiimaha caadiga ah ee qalabka. Midnimo ayaa kuu sheegaysa wadarta iyo lacagta bil kasta ka hor heshiiska.')+'</p>'+
-    '<p>'+ui('Dukumentiyada u gee Midnimo.')+'</p>'+
-    '<button type="button" class="primary" data-apply="e-fursad">'+ui('Codso maalgelin')+'</button>'+
-    '<label>'+t.branchChoose+'<select id="branch-select"><option value="">'+t.defaultBranch+'</option>'+branches.map(x=>'<option>'+esc(x.town)+'</option>').join('')+'</select></label>'+
-    '<div id="branch-results">'+branchList('',true)+'</div>');
-
-}
 async function render(useCatalog=false) {
   const stamp=++renderId;
   const [active,sub]=route().split('/');
   if(active!=='home')campaigns.leave();
   view.dataset.page=active;
-  const selected=({service:'services',product:'catalog',orders:'help',onboarding:'profile',saved:'catalog',compare:'catalog','whats-new':'profile',zakat:'home',goals:'home','murabaha-guide':'home',business:'home','my-requests':'help',about:'help',promotions:'home'})[active]||active;
+  const selected=({service:'services',product:'catalog',orders:'help',onboarding:'home',profile:'home',saved:'catalog',compare:'catalog','whats-new':'home',zakat:'home',goals:'home','murabaha-guide':'home',business:'home',backup:'home','my-requests':'home','my-financing':'home',financing:'home',receipt:'home',application:'home',apply:'services',complaints:'help',branches:'help',about:'help',promotions:'home'})[active]||active;
   for(const link of document.querySelectorAll('[data-nav]')) {
     if(link.dataset.nav===selected)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   updateSession();
   try {
+    if(!shopOpen&&shopRoutes.includes(active)){view.innerHTML=shopClosedPage();return;}
     if((active==='catalog'&&!useCatalog)||active==='saved'||active==='compare'||(active==='goals'&&sub&&!products.length)||(active==='product'&&!products.length)) {
       const list=await api(auth,'products?summary=1');
       if(stamp!==renderId)return;
       products=list;
     }
-    if(active==='home'){view.innerHTML=homeV15();campaigns.show();
+    if(financingRoutes.includes(active)){const html=await fin.page(active);if(stamp!==renderId)return;view.innerHTML=html;}
+    else if(active==='home'){view.innerHTML=homeV15();view.querySelector('.home-hero')?.insertAdjacentHTML('afterend',personalArea(!!auth.get()));campaigns.show();
       decorateHome(view,async()=>products.length?products:(products=await api(auth,'products?summary=1')),readList(savedItemsKey));}
     else if(active==='onboarding'){if(dialog.open)dialog.close();onboarding.open();}
-    else if(active==='profile')view.innerHTML=sub==='edit'?profilePage():profileSummary()+extras.updatesPanel();
+    else if(active==='profile')view.innerHTML=sub==='edit'?profilePage():profileSummary()+'<a class="biz-wide-link" href="#backup"><span><strong>'+backup.t0('Your records on this phone')+'</strong><small>'+backup.t0('Save backup file')+' · '+backup.t0('Restore from a file')+'</small></span></a>'+extras.updatesPanel();
     else if(active==='compare')view.innerHTML=extras.comparePage(products);
     else if(active==='zakat'){view.innerHTML=tools.zakatPage();tools.updateZakat(view.querySelector('#zakat-form'));}
     else if(active==='goals')view.innerHTML=tools.goalsPage(sub?products.find(p=>p.id===sub):null);
     else if(active==='murabaha-guide')view.innerHTML=tools.murabahaGuide();
+    else if(active==='backup')view.innerHTML=backup.backupPage();
     else if(active==='business'){view.innerHTML=biz.page(sub);biz.syncEntryForm(view.querySelector('#biz-entry'));}
     else if(active==='whats-new'){const html=await extras.whatsNewPage();if(stamp!==renderId)return;view.innerHTML=html;}
     else if(active==='promotions'){view.innerHTML='<a class="back-link" href="#home">‹ '+ui('Home')+'</a><div id="all-promotions"></div>';campaigns.show();}
@@ -183,6 +167,7 @@ async function render(useCatalog=false) {
     else if(active==='service') {
       const service=services.find(s=>s.id===sub);
       view.innerHTML=service?servicePage(service):servicesPage();
+      if(service)fin.decorateService(service.id);
     } else if(active==='catalog'){
       if(catalogRoute!==location.hash)catalogFilters=initialFilters();
       catalogRoute=location.hash;
@@ -195,16 +180,6 @@ async function render(useCatalog=false) {
       const matches=products.filter(p=>saved.has(p.id));
       view.innerHTML='<a class="back-link" href="#catalog">'+ui('Dukaanka E‑Fursad')+'</a><h1>'+ui('Alaabta la kaydiyey')+'</h1>'+
         (matches.length?'<div class="product-grid">'+matches.map(p=>productCard(p,true)).join('')+'</div>':'<p>'+ui('Weli alaab ma kaydin.')+'</p>');
-    }else if(active==='my-requests'){
-      const records=readList(receiptsKey);
-      view.innerHTML='<a class="back-link" href="#help">'+ui('Caawimo')+'</a><h1>'+ui('Codsiyadayda')+'</h1><p>'+ui('Ku kaydsan qalabkan')+'</p>'+
-        (records.length?records.map(receipt=>{
-          const service=services.find(item=>item.id===receipt.service);
-          return '<article class="panel request-receipt"><span class="demo-label">'+ui('Codsi tijaabo ah')+'</span>'+
-            (service?'<h2>'+esc(localizedService(service).title)+'</h2>':'')+
-            '<p>'+ui('Tixraaca codsiga')+' <bdi class="reference">'+esc(receipt.id)+'</bdi></p>'+
-            '<time datetime="'+esc(receipt.created)+'">'+esc(new Intl.DateTimeFormat(language,{dateStyle:'medium',timeZone:'Africa/Mogadishu'}).format(new Date(receipt.created)))+'</time></article>';
-        }).join(''):'<p>'+ui('Weli codsi maalgelin ma samayn.')+'</p>');
     }
     else if(active==='product') {
       const product=products.find(p=>p.id===sub);
@@ -215,7 +190,7 @@ async function render(useCatalog=false) {
       if(stamp!==renderId)return;
       view.innerHTML='<h1>'+t.orders+'</h1>'+(!orders?'<button class="primary" data-login>'+t.login+'</button>':orders.length?orders.map(o=>'<article class="panel"><h2>'+ui(o.product_name)+'</h2><p>'+t.reference+' <strong>'+esc(o.id)+'</strong></p><p>'+currency(o.cents)+' · '+status(o.status)+'</p><p>'+t.pickup+' · '+esc(o.vendor)+', '+esc(o.town)+'</p></article>').join(''):'<p>'+ui('Weli dalab ma samayn.')+'</p>');
     } else {
-      view.innerHTML=helpPage();
+      view.innerHTML=helpPage()+faq();
     }
   } catch(error) {
     if(stamp!==renderId)return;
@@ -230,8 +205,10 @@ session.addEventListener('click',async ()=>{
 });
 document.addEventListener('click',async e=>{
   if(tools.handleToolClick(e.target)){render();return;}
+  if(backup.handleClick(e.target))return;
   const bizClick=biz.handleClick(e.target);if(bizClick){if(bizClick===true)render();return;}
   if(await extras.handleClick(e.target,()=>render(),say))return;
+  if(await fin.onClick(e.target))return;
   const b=e.target.closest('button');if(!b)return;
   const {category:filter,buy,register}=b.dataset;
   try {
@@ -259,10 +236,11 @@ document.addEventListener('click',async e=>{
       }else b.textContent=label;
     }
     if(buy){const product=products.find(p=>p.id===buy);if(product)confirmOrder(product);}
-    if('finance' in b.dataset)await finance();
+    // "Codso E‑Murabaha" opens the application with the product chosen; it is not an order and not an approval.
+    if('finance' in b.dataset){const [page,productId]=route().split('/');location.hash='#apply/e-fursad'+(page==='product'?'/'+productId:'');}
     if(b.dataset.apply){
       const [page,productId]=route().split('/');
-      financeRequest(b.dataset.apply,page==='product'?products.find(item=>item.id===productId):undefined);
+      location.hash='#apply/'+b.dataset.apply+(page==='product'&&b.dataset.apply==='e-fursad'?'/'+productId:'');
     }
     if('login' in b.dataset||'orderLogin' in b.dataset)loginForm();
     if(b.type==='button'&&register!==undefined)loginForm(register==='true');
@@ -289,13 +267,8 @@ dialog.addEventListener('submit',async e=>{
       auth.set(result);
       if(product)confirmOrder(product);
       else dialog.close();
+      if(!product&&await fin.afterLogin())return;
       await render();
-    } else if(f.id==='finance-request'){
-      const {key,service,product}=f.dataset;
-      const result=await api({get:()=>null},'finance-requests',{method:'POST',data:{...Object.fromEntries(new FormData(f)),key,service,product}});
-      const records=readList(receiptsKey).filter(receipt=>receipt.id!==result.id);
-      localStorage.setItem(receiptsKey,JSON.stringify([{id:result.id,service,created:new Date().toISOString()},...records].slice(0,100)));
-      showDialog(tr('Codsiga tijaabada waa la diiwaangeliyey.'),'<p class="reference">'+esc(result.id)+'</p><p>'+ui('Email iyo WhatsApp waa lagu tijaabiyey gudaha app-ka. Fariin dhab ah lama dirin.')+'</p><p><a href="#my-requests" data-request-history>'+ui('Eeg codsiyadayda')+'</a></p><button type="button" class="primary" data-close>'+ui('Hagaag')+'</button>');
     } else {
       const {id:product,key,cents}=f.dataset;
       const order=await api(auth,'orders',{method:'POST',data:{product,key,expectedCents:Number(cents)}});
@@ -309,8 +282,10 @@ dialog.addEventListener('submit',async e=>{
 });
 let pendingLocation;
 for(const type of ['input','change'])view.addEventListener(type,event=>{const form=event.target.closest?.('#zakat-form');if(form)tools.updateZakat(form);});
-view.addEventListener('change',event=>{if(biz.handleChange(event.target)===true)render();});
+view.addEventListener('change',event=>{if(fin.onChange(event.target))return;if(biz.handleChange(event.target)===true)render();backup.handleChange(event.target);});
+view.addEventListener('input',event=>{const form=event.target.closest?.('#murabaha-check');if(form)tools.updateMurabahaCheck(form);});
 view.addEventListener('submit',event=>{
+  if(/^fin-/.test(event.target.id)){event.preventDefault();fin.onSubmit(event.target,event.submitter);return;}
   if(extras.handleSubmit(event.target)){event.preventDefault();return;}
   const bizForm=biz.handleSubmit(event.target);
   if(bizForm){event.preventDefault();if(bizForm===true)render();return;}
@@ -378,8 +353,10 @@ window.addEventListener('hashchange',event=>{
   const previous=new URL(event.oldURL).hash;
   if(!previous.startsWith('#product/')&&!location.hash.startsWith('#product/'))productReturn=null;
   if(location.hash==='#catalog'&&!previous.startsWith('#product/')&&previous!=='#saved')catalogFilters=initialFilters();
-  pendingLocation=null;say('');window.scrollTo(0,0);render();extras.compareTray();});
+  pendingLocation=null;say('');window.scrollTo(0,0);render();if(shopOpen)extras.compareTray();});
 if(globalThis.Capacitor?.isNativePlatform?.()&&!location.hash&&!savedProfile().name)history.replaceState(null,'','#onboarding');
+const fin=mountFinancing({view,auth,api,render:()=>render(),loginForm,branchList,readList});
+watchConnection(say);
 render();
-extras.compareTray();
+if(shopOpen)extras.compareTray();
 startLiveUpdates(extras.updateText);

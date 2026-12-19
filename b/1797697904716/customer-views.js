@@ -1,6 +1,7 @@
 import {labels as t,ui,tr,localizedService} from './i18n.js';
 import {currency,esc} from './labels.js';
 import {demoListings} from './shop-data.js';
+import {shopOpen} from './features.js';
 import {branches,contact,groups,services} from './company.js';
 
 const iconPaths={
@@ -63,7 +64,7 @@ export function servicePage(service){
     (s.note?'<p class="content-note">'+esc(s.note)+'</p>':'')+
     '<section><h2>'+ui('Tallaabada xigta')+'</h2><p>'+(s.next?esc(s.next):ui('Wac Midnimo ama booqo laanta kuugu dhow si ay kuugu sharaxdo shuruudaha iyo sida loo codsado.'))+'</p>'+
     '<div class="actions"><a class="primary" href="#help">'+ui('Nala soo xiriir')+'</a>'+
-    (s.id==='e-fursad'?'<a class="secondary" href="#catalog">'+ui('Eeg dukaanka')+'</a>':'<a class="secondary" href="tel:'+contact.phone+'">'+ui('Wac')+' '+contact.phone+'</a>')+'</div></section></div>';
+    (s.id==='e-fursad'&&shopOpen?'<a class="secondary" href="#catalog">'+ui('Eeg dukaanka')+'</a>':'<a class="secondary" href="tel:'+contact.phone+'">'+ui('Wac')+' '+contact.phone+'</a>')+'</div></section></div>';
 }
 function telephone(phone=contact.phone) {return phone.replace(/[^+\d]/g,'');}
 export function branchList(town='', compact=false){
@@ -80,7 +81,7 @@ export function helpPage(){
     '<div class="contact-list">'+jump('tel:'+contact.phone,ui('Wac')+' '+contact.phone,'phone')+
     jump(contact.whatsapp,'WhatsApp · +252 61 313 4159','help')+jump('mailto:'+contact.email,contact.email,'mail')+'</div>'+
     '<p class="coverage-note">'+ui('Waxaan ka shaqaynaa Soomaaliya oo dhan.')+'</p>'+
-    '<section class="app-section"><h2>'+ui('Dalabyada')+'</h2>'+jump('#orders',t.orders,'catalog')+jump('#my-requests',ui('Codsiyadayda'),'services')+jump('#profile',ui('Profile-kayga'),'profile')+'</section>';
+    '<section class="app-section"><h2>'+ui('Dalabyada')+'</h2>'+(shopOpen?jump('#orders',t.orders,'catalog'):'')+jump('#my-requests',ui('Codsiyadayda'),'services')+jump('#profile',ui('Profile-kayga'),'profile')+'</section>';
 }
 const demoPhotos=new Set([...demoListings.map(([id])=>'shop-'+id),'demo-phones','demo-laptops','demo-tvs','demo-fridges','demo-washers','demo-appliances']);
 export function productPhoto(p,alt=''){

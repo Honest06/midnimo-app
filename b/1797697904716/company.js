@@ -53,3 +53,15 @@ export const groups = [
   ['technology','Qalab iyo tamar'],
 ];
 
+// Public descriptions and Islamic contract types as published on https://www.mmic.so/services.php?lang=en
+// (read 2026-12-19). Shown as published; terms, prices and eligibility are not on that page.
+export const published = {
+  'business-financing':['Sharia-compliant financing designed to support the growth, expansion, and sustainability of small and medium enterprises across Somalia.',['Murabaha','Musharakah','Mudarabah','Salam','Istisna']],
+  'marwo-kaabe':['Marwo Kaabe provides Sharia-compliant financing for women-owned businesses.',['Murabaha','Musharakah','Mudarabah','Qard Hasan']],
+  'agriculture-financing':['Sharia-compliant financing designed to support agricultural production, agribusiness growth, and food security across Somalia.',['Murabaha','Salam','Musharakah','Istisna']],
+  'livestock-financing':['Sharia-compliant financing designed to support livestock production, trade, and pastoral livelihoods across Somalia.',['Murabaha','Salam','Musharakah','Mudarabah']],
+  'fisheries-financing':['Sharia-compliant financing for fisheries actors and fisheries businesses in Somalia.',[]],
+  'fursad-maal':['Fursad Maal finances vehicles and business equipment for young entrepreneurs and transport service providers.',['Murabaha','Musharakah','Mudarabah','Qard Hasan']],
+  'e-fursad':['E-Fursad is a Sharia-compliant electronic financing solution that enables individuals and businesses across Somalia to access smartphones, laptops, tablets, and other essential digital devices through affordable and flexible payment plans.',['Murabaha']],
+  'solar-financing':['Sharia-compliant financing for solar energy systems that help households and businesses access clean, reliable, and affordable power.',['Murabaha','Ijarah','Musharakah']],
+};

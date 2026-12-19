@@ -1,13 +1,18 @@
 import {ui,tr,language} from './i18n.js';
 import {esc} from './labels.js';
+import {shopOpen,leadsToShop} from './features.js';
 
 const fallback={title:'Maalgelinta Midnimo',copy:'Maalgelin waafaqsan Shareecada.',cta:'Eeg adeegyada',destination:'#services'};
 const promotionsTitle='Dalabyo & Ogeysiisyo';
-const sponsor=item=>item.sponsored?'<span class="campaign-sponsored">'+ui('Xayeysiis')+'</span>':'';
+const sponsor=item=>(item.sponsored?'<span class="campaign-sponsored">'+ui('Xayeysiis')+'</span>':'')+
+  // Version 20: time-limited (scheduled) campaigns carry their end date, so they read differently from standing banners.
+  (item.ends?'<span class="campaign-scheduled">'+(language==='so'?'Olole xilliyeed · ilaa ':language==='ar'?'حملة محدودة · حتى ':'Scheduled campaign · until ')+esc(new Intl.DateTimeFormat(language==='so'?'en-GB':language,{dateStyle:'medium',timeZone:'Africa/Mogadishu'}).format(new Date(item.ends)))+'</span>':'');
+const pauseWords={so:['Jooji wareegga','Sii wad wareegga'],en:['Pause slides','Play slides'],ar:['إيقاف التمرير','تشغيل التمرير']};
 const destination=item=>esc(item.destination);
 const imageUrl=item=>item.poster|| (globalThis.MMIC_API_ORIGIN||'')+'/api/campaign-photo/'+encodeURIComponent(item.id);
 export function createCampaignView(view,fetchCampaigns,route){
   let items=JSON.parse(view.dataset.initialCampaigns||'[]');
+  let paused=localStorage.getItem('mmic:carousel-paused')==='1';
   const selections={};
   const placement=()=>route()==='catalog'?'shop':'slider';
   let request;
@@ -16,7 +21,7 @@ export function createCampaignView(view,fetchCampaigns,route){
   let startX,startY;
   let video;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  // Banners turn by themselves every 6 seconds, but never while someone is touching,
+  // Banners turn by themselves every 8 seconds (v20: slower, and a Pause button stops it), but never while someone is touching,
   // focusing or pointing at them, nor with reduced motion.
   let lastInteraction=0,autoTimer;
   const preloaded=new Set();
@@ -45,7 +50,7 @@ export function createCampaignView(view,fetchCampaigns,route){
     picture.append(player);
     player.play().catch(()=>{if(video===player)stopVideo();});
   }
-  const active=placement=>items.filter(item=>item.placement===placement&&(!item.ends||Date.parse(item.ends)>Date.now()));
+  const active=placement=>items.filter(item=>item.placement===placement&&(!item.starts||Date.parse(item.starts)<=Date.now())&&(shopOpen||!leadsToShop(item.destination))&&(!item.ends||Date.parse(item.ends)>Date.now()));
   function paint(){
     const hero=view.querySelector('#campaign-hero');
     const promotions=view.querySelector('#home-promotions, #all-promotions');
@@ -69,7 +74,8 @@ export function createCampaignView(view,fetchCampaigns,route){
           (slide.id?'<div class="campaign-picture" '+(slide.video?'data-video="'+esc(slide.video)+'"':'')+'><span>'+ui('Sawir lama helin')+'</span></div>':'')+'</article>'+
           (slides.length>1?'<div class="campaign-controls"><button type="button" data-slide-step="-1" aria-label="'+ui('Ololihii hore')+'">‹</button>'+
           '<div class="campaign-dots">'+slides.map((item,i)=>'<button type="button" data-slide-index="'+i+'" aria-label="'+ui('Ololaha')+' '+(i+1)+': '+ui(item.title)+'" '+(i===index?'aria-current="true"':'')+'></button>').join('')+
-          '</div><button type="button" data-slide-step="1" aria-label="'+ui('Ololaha xiga')+'">›</button></div>':'')+'</section>';
+          '</div><button type="button" data-slide-step="1" aria-label="'+ui('Ololaha xiga')+'">›</button>'+
+          '<button type="button" class="campaign-pause" data-slide-pause aria-pressed="'+paused+'">'+(pauseWords[language]||pauseWords.en)[paused?1:0]+'</button></div>':'')+'</section>';
         article=hero.querySelector('.campaign-slide');
         article.dataset.content=content;
         if(shop)article.dataset.campaign=slide.id;
@@ -124,13 +130,19 @@ export function createCampaignView(view,fetchCampaigns,route){
   for(const type of ['pointerdown','keydown','focusin'])view.addEventListener(type,event=>{if(event.target.closest?.('#campaign-hero'))lastInteraction=Date.now();},{passive:true});
   function autoAdvance(){
     const hero=view.querySelector('#campaign-hero');
-    if(!hero||document.hidden||reducedMotion.matches||Date.now()-lastInteraction<9000)return;
+    if(!hero||paused||document.hidden||reducedMotion.matches||Date.now()-lastInteraction<9000)return;
     if(hero.contains(document.activeElement)||hero.matches(':hover'))return;
     advance(1,true);
   }
   view.addEventListener('click',event=>{
     const control=event.target.closest('#campaign-hero button');
     if(!control)return;
+    if('slidePause' in control.dataset){
+      paused=!paused;localStorage.setItem('mmic:carousel-paused',paused?'1':'0');
+      control.setAttribute('aria-pressed',String(paused));control.textContent=(pauseWords[language]||pauseWords.en)[paused?1:0];
+      if(paused)stopVideo();
+      return;
+    }
     const {slideStep,slideIndex}=control.dataset;
     advance(Number(slideStep??slideIndex),slideStep!==undefined);
   });
@@ -158,5 +170,5 @@ export function createCampaignView(view,fetchCampaigns,route){
   });
   reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)stopVideo();else playVideo();});
   window.addEventListener('online',update);
-  return {leave:stopVideo,show(){paint();scheduleExpiry();update();refreshTimer??=setInterval(update,15000);autoTimer??=setInterval(autoAdvance,6000);}};
+  return {leave:stopVideo,show(){paint();scheduleExpiry();update();refreshTimer??=setInterval(update,15000);autoTimer??=setInterval(autoAdvance,8000);}};
 }

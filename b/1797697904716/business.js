@@ -9,6 +9,7 @@
 // audit, and it is not a financing decision.
 import {language} from './i18n.js';
 import {esc,currency} from './labels.js';
+import {saveFile} from './backup.js';
 
 // English is the source language here; [Somali, Arabic].
 const words = {
@@ -166,6 +167,32 @@ const words = {
   'Clear records of sales and costs help you, and a financing provider, understand the business when you plan to grow.': ['Diiwaan cad oo iib iyo kharash ah ayaa kaa caawiya adiga iyo bixiyaha maalgelinta inaad fahantaan ganacsiga markaad qorsheyso kobcin.', 'السجلات الواضحة للمبيعات والتكاليف تساعدك وتساعد جهة التمويل على فهم النشاط عند التخطيط للنمو.'],
   'Records you keep here are not sent to Midnimo. If you apply, branch staff will ask what they need.': ['Diiwaannada halkan aad ku hayso looma diro Midnimo. Haddii aad codsato, shaqaalaha laanta ayaa ku weydiin doona waxa ay u baahan yihiin.', 'السجلات هنا لا تُرسل إلى Midnimo. إذا تقدّمت بطلب، سيطلب موظفو الفرع ما يحتاجونه.'],
   'Back': ['Dib u noqo', 'رجوع'],
+  'Stock count': ['Tirinta alaabta', 'جرد البضاعة'],
+  'What you have, its value and what is running low.': ['Waxa aad haysato, qiimahooda iyo waxa sii dhammaanaya.', 'ما لديك وقيمته وما يوشك على النفاد.'],
+  'Add an item': ['Ku dar shay', 'أضف صنفًا'],
+  'Item name': ['Magaca shayga', 'اسم الصنف'],
+  'Quantity': ['Tirada', 'الكمية'],
+  'Cost per unit (USD)': ['Qiimaha soo iibsiga halkii (USD)', 'تكلفة الوحدة (دولار)'],
+  'Selling price per unit (USD)': ['Qiimaha iibka halkii (USD)', 'سعر بيع الوحدة (دولار)'],
+  'Warn me when it falls to': ['I ogeysii marka ay gaarto', 'نبّهني عندما تصل إلى'],
+  'Add item': ['Ku dar shayga', 'أضف الصنف'],
+  'Enter a name, a quantity and prices.': ['Geli magac, tiro iyo qiimayaal.', 'أدخل اسمًا وكمية وأسعارًا.'],
+  'No items yet. Count what is on your shelves and add it here.': ['Weli shay ma jiro. Tiri waxa khaanadahaaga yaal oo halkan ku dar.', 'لا أصناف بعد. اجرد ما على رفوفك وأضفه هنا.'],
+  'Stock value at cost': ['Qiimaha alaabta (soo iibsi)', 'قيمة البضاعة بالتكلفة'],
+  'Stock value at selling price': ['Qiimaha alaabta (iib)', 'قيمة البضاعة بسعر البيع'],
+  'Running low': ['Sii dhammaanaya', 'يوشك على النفاد'],
+  'items running low': ['shay ayaa sii dhammaanaya', 'أصناف توشك على النفاد'],
+  'Margin': ['Faaiido', 'الهامش'],
+  'New count': ['Tirinta cusub', 'العدد الجديد'],
+  'Update': ['Cusboonaysii', 'حدّث'],
+  'Remove item': ['Ka saar shayga', 'احذف الصنف'],
+  'Margin = (selling price − cost) ÷ selling price. Count your shelves at least once a month and update the numbers.':
+    ['Faaiidada = (qiimaha iibka − qiimaha soo iibsiga) ÷ qiimaha iibka. Ugu yaraan bishii mar tiri khaanadaha oo cusboonaysii tirada.',
+     'الهامش = (سعر البيع − التكلفة) ÷ سعر البيع. اجرد رفوفك مرة شهريًا على الأقل وحدّث الأرقام.'],
+  'Export records (CSV)': ['Soo saar diiwaannada (CSV)', 'تصدير القيود (CSV)'],
+  'Opens in Excel or Google Sheets.': ['Waxaa lagu furi karaa Excel ama Google Sheets.', 'يُفتح في Excel أو Google Sheets.'],
+  'Back up your records': ['Kaydi nuqul diiwaannadaada', 'انسخ سجلاتك احتياطيًا'],
+  'Records live only on this phone. Save a backup file now and then.': ['Diiwaannadu waxay ku jiraan telefoonkan oo keliya. Mar mar kaydi fayl nuqul ah.', 'السجلات موجودة على هذا الهاتف فقط. احفظ نسخة احتياطية من وقت لآخر.'],
 };
 const tr0 = text => language === 'en' || !words[text] ? text : words[text][language === 'ar' ? 1 : 0];
 const t = text => esc(tr0(text));
@@ -221,6 +248,8 @@ const paths = {
   bulb: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',
   coins: 'M12 7c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3z M4 4v6c0 1.7 3.6 3 8 3s8-1.3 8-3V4 M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
   arrow: 'M9 6l6 6-6 6',
+  box: 'M3 7l9-4 9 4-9 4z M3 7v10l9 4 9-4V7 M12 11v10',
+  save: 'M12 3v12 M7 10l5 5 5-5 M5 21h14',
 };
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
 const backTo = (href, label) => '<a class="back-link" href="' + href + '">‹ ' + t(label) + '</a>';
@@ -236,6 +265,7 @@ export function page(sub) {
   if (sub === 'book') return book(data);
   if (sub === 'checkup') return checkup(data);
   if (sub === 'tips') return tipsPage();
+  if (sub === 'stock') return stockPage(data);
   month = today().slice(0, 7); // the hub always opens on this month
   return hub(data);
 }
@@ -265,6 +295,7 @@ function stat(label, cents, cls = '') { return '<div class="biz-stat ' + cls + '
 
 function hub(data) {
   const s = summarize(data.entries, today().slice(0, 7)), debt = owed(data.entries).reduce((a, r) => a + r.amount, 0);
+  const low = (data.stock || []).filter(i => i.qty <= i.min).length;
   const tile = (href, glyph, title, copy) => '<a href="' + href + '"><span>' + icon(glyph) + '</span><strong>' + t(title) + '</strong><small>' + t(copy) + '</small></a>';
   return backTo('#home', 'Home') +
     '<section class="biz-head"><div><small>' + t('Business Hub') + ' · ' + t(data.profile.type) + '</small><h1>' + esc(data.profile.name) + '</h1></div>' +
@@ -273,7 +304,10 @@ function hub(data) {
       stat('Sales', s.sales) + stat('Costs', s.costs) + stat(s.profit < 0 ? 'Loss' : 'Profit', Math.abs(s.profit), s.profit < 0 ? 'neg' : 'pos') + stat('Customers owe you', debt) +
     '</div></section>' +
     '<div class="biz-tiles">' + tile('#business/book', 'book', 'Daily book', 'Add sales, costs and credit.') + tile('#business/checkup', 'check', 'Books check-up', 'A simple audit of your month.') +
-      tile('#business/tips', 'bulb', 'Business tips', 'Ideas to run the business well.') + tile('#service/business-financing', 'coins', 'Business financing', 'Talk to a branch about financing.') + '</div>' +
+      tile('#business/stock', 'box', 'Stock count', 'What you have, its value and what is running low.') + tile('#business/tips', 'bulb', 'Business tips', 'Ideas to run the business well.') + '</div>' +
+    (low ? '<a class="biz-alert" href="#business/stock"><strong>' + low + '</strong> ' + t('items running low') + '</a>' : '') +
+    '<a class="biz-wide-link" href="#service/business-financing">' + icon('coins') + '<span><strong>' + t('Business financing') + '</strong><small>' + t('Talk to a branch about financing.') + '</small></span></a>' +
+    '<a class="biz-wide-link" href="#backup">' + icon('save') + '<span><strong>' + t('Back up your records') + '</strong><small>' + t('Records live only on this phone. Save a backup file now and then.') + '</small></span></a>' +
     '<p class="tool-note">' + t('This is a self-check, not an official audit or a financing decision.') + '</p>';
 }
 
@@ -300,6 +334,7 @@ function book(data) {
         '<button type="button" class="text-btn" data-biz-repay="' + esc(r.name) + '">' + t('Record payment') + '</button></li>').join('') + '</ul>' : '<p>' + t('Nobody owes you money.') + '</p>') +
       '<p class="tool-note">' + t('Write debts down with the customer’s name and date. The Qur’an asks believers to write down debts (Al-Baqarah 2:282).') + '</p></section>' +
     '<section class="biz-records"><div class="home-head"><h2>' + t('Records') + '</h2>' + monthPicker() + '</div>' +
+      '<p class="biz-export"><button type="button" class="secondary" data-biz-csv>' + t('Export records (CSV)') + '</button><small>' + t('Opens in Excel or Google Sheets.') + '</small></p>' +
       (list.length ? '<ul>' + list.map(e => '<li class="biz-' + e.kind + '"><div><strong>' + t(label[e.kind]) + (e.kind === 'expense' ? ' · ' + t(e.category || 'Other') : '') + '</strong>' +
         '<small><bdi dir="ltr">' + esc(e.date) + '</bdi>' + (e.customer ? ' · <bdi>' + esc(e.customer) + '</bdi>' : '') + (e.note ? ' · ' + esc(e.note) : '') + '</small></div>' +
         '<span class="biz-amt">' + (e.kind === 'sale' || e.kind === 'credit' || e.kind === 'repaid' ? '+' : '−') + money(e.amount) + '</span>' +
@@ -347,6 +382,40 @@ function checkup(data) {
     '<button type="button" class="text-btn biz-reset" data-biz-reset>' + t('Delete all business records') + '</button>';
 }
 
+function stockPage(data) {
+  const items = data.stock || [];
+  const atCost = items.reduce((a, i) => a + i.qty * i.cost, 0), atPrice = items.reduce((a, i) => a + i.qty * i.price, 0);
+  return backTo('#business', 'Business Hub') + '<header class="page-intro"><h1>' + t('Stock count') + '</h1><p>' + t('What you have, its value and what is running low.') + '</p></header>' +
+    (items.length ? '<section class="panel biz-stats">' + stat('Stock value at cost', atCost) + stat('Stock value at selling price', atPrice) + '</section>' : '') +
+    '<section class="biz-stock">' + (items.length ? items.map(i => {
+      const margin = i.price ? Math.round((i.price - i.cost) / i.price * 100) : 0, low = i.qty <= i.min;
+      return '<article class="panel' + (low ? ' low' : '') + '"><div class="biz-stock-head"><h3>' + esc(i.name) + '</h3>' + (low ? '<span class="biz-badge">' + t('Running low') + '</span>' : '') + '</div>' +
+        '<p><bdi dir="ltr">' + i.qty + ' × ' + currency(i.cost) + ' → ' + currency(i.price) + '</bdi> · ' + t('Margin') + ' <bdi dir="ltr">' + margin + '%</bdi></p>' +
+        '<form class="biz-stock-qty" data-item="' + esc(i.id) + '"><label>' + t('New count') + '<input name="qty" type="number" inputmode="numeric" min="0" step="1" value="' + i.qty + '" required></label>' +
+        '<button class="secondary">' + t('Update') + '</button><button type="button" class="text-btn" data-biz-stock-delete="' + esc(i.id) + '">' + t('Remove item') + '</button></form></article>';
+    }).join('') : '<p>' + t('No items yet. Count what is on your shelves and add it here.') + '</p>') + '</section>' +
+    '<form id="biz-stock-add" class="panel tool-form" autocomplete="off"><h2>' + t('Add an item') + '</h2>' +
+    '<label>' + t('Item name') + '<input name="name" maxlength="50" required></label>' +
+    '<div class="biz-row"><label>' + t('Quantity') + '<input name="qty" type="number" inputmode="numeric" min="0" step="1" required></label>' +
+    '<label>' + t('Warn me when it falls to') + '<input name="min" type="number" inputmode="numeric" min="0" step="1" value="0"></label></div>' +
+    '<div class="biz-row"><label>' + t('Cost per unit (USD)') + '<input name="cost" type="number" inputmode="decimal" min="0" step="any" required></label>' +
+    '<label>' + t('Selling price per unit (USD)') + '<input name="price" type="number" inputmode="decimal" min="0" step="any" required></label></div>' +
+    '<button class="primary">' + t('Add item') + '</button><p class="form-status" role="status"></p></form>' +
+    '<p class="tool-note">' + t('Margin = (selling price − cost) ÷ selling price. Count your shelves at least once a month and update the numbers.') + '</p>';
+}
+
+// Figures the zakat calculator can take from the Business Hub: stock at selling price and money owed.
+export function zakatFigures() {
+  const data = read();
+  return {goods: (data.stock || []).reduce((a, i) => a + i.qty * i.price, 0), owed: owed(data.entries).reduce((a, r) => a + r.amount, 0), has: !!(data.profile)};
+}
+
+function csv() {
+  const rows = [['date', 'kind', 'amount_usd', 'customer', 'expense_kind', 'note']].concat(
+    read().entries.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, e.kind, (e.amount / 100).toFixed(2), e.customer, e.category, e.note]));
+  return rows.map(r => r.map(v => { const x = String(v ?? ''); return /[",\n]|^[=+\-@]/.test(x) ? '"' + x.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : x; }).join(',')).join('\r\n');
+}
+
 const tips = [
   ['Records', [['Write every sale and cost the same day', 'Small amounts add up. A record made later is often forgotten or wrong.'], ['Pay yourself a fixed amount', 'Taking money from the till when needed hides the real profit. Take a set amount and record it.']]],
   ['Stock and cash', [['Buy more of what sells fast', 'Goods that sit for months hold your cash. Count stock monthly and note what moves.'], ['Keep a cash reserve', 'A small reserve helps you restock or cover a slow week without stress.']]],
@@ -391,6 +460,21 @@ export function handleSubmit(form) {
     write(data); month = date.slice(0, 7);
     return true;
   }
+  if (form.id === 'biz-stock-add') {
+    const f = Object.fromEntries(new FormData(form)), name = String(f.name || '').trim().slice(0, 50);
+    const qty = Math.floor(Number(f.qty)), min = Math.max(0, Math.floor(Number(f.min) || 0)), cost = Math.round(Number(f.cost) * 100), price = Math.round(Number(f.price) * 100);
+    if (!name || !(qty >= 0) || !(cost >= 0) || !(price >= 0) || f.qty === '' || f.cost === '' || f.price === '') { status('Enter a name, a quantity and prices.'); return 'kept'; }
+    const data = read();
+    data.stock = [{id: Date.now().toString(36), name, qty, min, cost, price}, ...(data.stock || [])].slice(0, 300);
+    write(data); return true;
+  }
+  if (form.classList.contains('biz-stock-qty')) {
+    const qty = Math.floor(Number(form.elements.qty.value));
+    if (!(qty >= 0)) return 'kept';
+    const data = read();
+    data.stock = (data.stock || []).map(i => i.id === form.dataset.item ? {...i, qty} : i);
+    write(data); return true;
+  }
   if (form.id === 'biz-practices') {
     const data = read();
     data.practices = Object.fromEntries(practices.map(([id]) => [id, !!form.elements[id].checked]));
@@ -415,6 +499,9 @@ export function handleClick(target) {
     return 'kept';
   }
   if (target.closest('[data-biz-share]')) { share(); return 'kept'; }
+  const drop = target.closest('[data-biz-stock-delete]');
+  if (drop) { const data = read(); data.stock = (data.stock || []).filter(i => i.id !== drop.dataset.bizStockDelete); write(data); return true; }
+  if (target.closest('[data-biz-csv]')) { saveFile('midnimo-business-' + today() + '.csv', '\ufeff' + csv(), 'text/csv'); return 'kept'; }
   if (target.closest('[data-biz-reset]')) {
     if (confirm(tr0('Delete all business records on this phone?'))) { localStorage.removeItem(key); location.hash = '#business'; }
     return 'kept';

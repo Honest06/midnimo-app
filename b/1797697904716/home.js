@@ -7,6 +7,7 @@ import {services,branches} from './company.js';
 import {productCard} from './customer-views.js';
 import {toolsSection} from './tools.js';
 import {homeCard as businessCard} from './business.js';
+import {shopOpen,ft} from './features.js';
 
 const words = {
   'Subax wanaagsan': ['Good morning', 'صباح الخير'],
@@ -85,17 +86,17 @@ export function homePage() {
       '<div class="home-hero-top"><div><p class="home-hello">' + h(greeting()) + (name ? ', <bdi>' + esc(name) + '</bdi>' : '') + '</p>' +
       '<h1 id="home-greeting">' + h(name ? 'Maalgelin waafaqsan Shareecada.' : 'Ku soo dhawoow Midnimo') + '</h1></div>' +
       '<a class="home-bell" href="#whats-new" aria-label="' + h('Waxa cusub') + '">' + icon('bell') + '</a></div>' +
-      '<a class="home-search" href="#catalog">' + icon('search') + '<span>' + h('Raadi alaab ama adeeg') + '</span></a>' +
+      (shopOpen ? '<a class="home-search" href="#catalog">' + icon('search') + '<span>' + h('Raadi alaab ama adeeg') + '</span></a>' : '') +
       '<nav class="home-actions" aria-label="' + h('Adeegyada maalgelinta') + '">' +
-      [['#services', 'apply', 'Codso maalgelin'], ['#catalog', 'shop', 'E‑Fursad'], ['#my-requests', 'list', 'Codsiyadayda'], ['#help', 'pin', 'Laamaha']]
-        .map(([href, glyph, label]) => '<a href="' + href + '"><span>' + icon(glyph) + '</span>' + h(label) + '</a>').join('') +
+      [['#services', 'apply', 'Codso maalgelin'], shopOpen ? ['#catalog', 'shop', 'E‑Fursad'] : ['#business', 'shop', 'Business Hub'], ['#my-requests', 'list', 'Codsiyadayda'], ['#help', 'pin', 'Laamaha']]
+        .map(([href, glyph, label]) => '<a href="' + href + '"><span>' + icon(glyph) + '</span>' + (label === 'Business Hub' ? ft(label) : h(label)) + '</a>').join('') +
       '</nav></section>' +
     businessCard() +
     '<div id="campaign-hero" class="home-banner"></div>' +
     (request ? '<a class="home-request" href="#my-requests"><span class="home-request-icon">' + icon('doc') + '</span><span><small>' + h('Codsigaagii ugu dambeeyay') + ' · ' + h('Codsi tijaabo ah') + '</small>' +
       '<strong>' + (service ? esc(localizedService(service).title) : h('Codsiyadayda')) + '</strong>' +
       '<small>' + h('Tixraac') + ' <bdi>' + esc(request.id) + '</bdi> · ' + esc(when) + '</small></span>' + icon('arrow') + '</a>' : '') +
-    '<section class="home-shop" hidden><div class="home-head"><h2>' + h('Ka iibso E‑Fursad') + '</h2><a href="#catalog">' + h('Eeg dhammaan') + '</a></div><div class="home-strip"></div></section>' +
+    (shopOpen ? '<section class="home-shop" hidden><div class="home-head"><h2>' + h('Ka iibso E‑Fursad') + '</h2><a href="#catalog">' + h('Eeg dhammaan') + '</a></div><div class="home-strip"></div></section>' : '') +
     toolsSection() +
     '<div id="home-promotions" class="home-promos"></div>' +
     '<section><div class="home-head"><h2>' + h('Adeegyada maalgelinta') + '</h2><a href="#services">' + h('Eeg dhammaan') + '</a></div><div class="home-services">' +
@@ -113,7 +114,7 @@ export function homePage() {
 // Fills the E‑Fursad strip once products load; the rest of the page does not wait for it.
 export async function decorateHome(view, loadProducts, saved) {
   const section = view.querySelector('.home-shop');
-  if (!section) return;
+  if (!section || !shopOpen) return;
   try {
     const products = (await loadProducts()).filter(p => p.stock > 0 || p.stock === undefined).slice(0, 8);
     if (!products.length || !section.isConnected) return;
