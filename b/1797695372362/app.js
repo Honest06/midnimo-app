@@ -10,6 +10,8 @@ import * as extras from './extras.js';
 import {homePage as homeV15,decorateHome} from './home.js';
 import * as tools from './tools.js';
 import * as biz from './business.js';
+import * as backup from './backup.js';
+import {shopOpen,shopRoutes,shopClosedPage} from './features.js';
 import {startLiveUpdates} from './live-update.js';
 
 const view=document.querySelector('#view');
@@ -48,7 +50,7 @@ let renderId=0;
 const route=()=>location.hash.slice(1)||'home';
 const onboarding=mountOnboarding(view,profile=>localStorage.setItem('mmic:customer-profile',JSON.stringify(profile)));
 const campaigns=createCampaignView(view,()=>api({get:()=>null},'campaigns'),route);
-const localNav=[['home',tr('Home')],['services',t.services],['catalog',t.catalog],['help',tr('Caawimo')],['profile',tr('Profile')]];
+const localNav=[['home',tr('Home')],['services',t.services],['catalog',t.catalog],['help',tr('Caawimo')],['profile',tr('Profile')]].filter(([id])=>shopOpen||id!=='catalog');
 document.querySelector('.bottom-nav').innerHTML=localNav.map(([id,label])=>'<a href="#'+id+'" data-nav="'+id+'">'+icon(id)+label+'</a>').join('');
 
 const languagePicker=document.querySelector('#language');
@@ -117,7 +119,7 @@ function profileSummary(){
     '<div><dt>'+ui('Magaalada')+'</dt><dd><bdi>'+esc(profile.town)+'</bdi></dd></div></dl>'+
     '<a class="primary" href="#profile/edit">'+ui('Wax ka beddel xogta')+'</a></section>'+
     '<nav class="profile-links"><a class="secondary" href="#my-requests">'+ui('Codsiyadayda')+'</a>'+
-    '<a class="secondary" href="#saved">'+ui('Alaabta la kaydiyey')+'</a></nav>';
+    (shopOpen?'<a class="secondary" href="#saved">'+ui('Alaabta la kaydiyey')+'</a>':'')+'</nav>';
 }
 function profilePage(){
   return '<header class="page-intro"><h1>'+ui('Deji xogtaada')+'</h1><p>'+ui('Waxaad magaca, lambarka iyo magaalada kaydin kartaa hal mar. Goobta qalabka waa ikhtiyaari.')+'</p></header>'+
@@ -156,13 +158,14 @@ async function render(useCatalog=false) {
   const [active,sub]=route().split('/');
   if(active!=='home')campaigns.leave();
   view.dataset.page=active;
-  const selected=({service:'services',product:'catalog',orders:'help',onboarding:'profile',saved:'catalog',compare:'catalog','whats-new':'profile',zakat:'home',goals:'home','murabaha-guide':'home',business:'home','my-requests':'help',about:'help',promotions:'home'})[active]||active;
+  const selected=({service:'services',product:'catalog',orders:'help',onboarding:'profile',saved:'catalog',compare:'catalog','whats-new':'profile',zakat:'home',goals:'home','murabaha-guide':'home',business:'home',backup:'profile','my-requests':'help',about:'help',promotions:'home'})[active]||active;
   for(const link of document.querySelectorAll('[data-nav]')) {
     if(link.dataset.nav===selected)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   updateSession();
   try {
+    if(!shopOpen&&shopRoutes.includes(active)){view.innerHTML=shopClosedPage();return;}
     if((active==='catalog'&&!useCatalog)||active==='saved'||active==='compare'||(active==='goals'&&sub&&!products.length)||(active==='product'&&!products.length)) {
       const list=await api(auth,'products?summary=1');
       if(stamp!==renderId)return;
@@ -171,11 +174,12 @@ async function render(useCatalog=false) {
     if(active==='home'){view.innerHTML=homeV15();campaigns.show();
       decorateHome(view,async()=>products.length?products:(products=await api(auth,'products?summary=1')),readList(savedItemsKey));}
     else if(active==='onboarding'){if(dialog.open)dialog.close();onboarding.open();}
-    else if(active==='profile')view.innerHTML=sub==='edit'?profilePage():profileSummary()+extras.updatesPanel();
+    else if(active==='profile')view.innerHTML=sub==='edit'?profilePage():profileSummary()+'<a class="biz-wide-link" href="#backup"><span><strong>'+backup.t0('Your records on this phone')+'</strong><small>'+backup.t0('Save backup file')+' · '+backup.t0('Restore from a file')+'</small></span></a>'+extras.updatesPanel();
     else if(active==='compare')view.innerHTML=extras.comparePage(products);
     else if(active==='zakat'){view.innerHTML=tools.zakatPage();tools.updateZakat(view.querySelector('#zakat-form'));}
     else if(active==='goals')view.innerHTML=tools.goalsPage(sub?products.find(p=>p.id===sub):null);
     else if(active==='murabaha-guide')view.innerHTML=tools.murabahaGuide();
+    else if(active==='backup')view.innerHTML=backup.backupPage();
     else if(active==='business'){view.innerHTML=biz.page(sub);biz.syncEntryForm(view.querySelector('#biz-entry'));}
     else if(active==='whats-new'){const html=await extras.whatsNewPage();if(stamp!==renderId)return;view.innerHTML=html;}
     else if(active==='promotions'){view.innerHTML='<a class="back-link" href="#home">‹ '+ui('Home')+'</a><div id="all-promotions"></div>';campaigns.show();}
@@ -230,6 +234,7 @@ session.addEventListener('click',async ()=>{
 });
 document.addEventListener('click',async e=>{
   if(tools.handleToolClick(e.target)){render();return;}
+  if(backup.handleClick(e.target))return;
   const bizClick=biz.handleClick(e.target);if(bizClick){if(bizClick===true)render();return;}
   if(await extras.handleClick(e.target,()=>render(),say))return;
   const b=e.target.closest('button');if(!b)return;
@@ -309,7 +314,8 @@ dialog.addEventListener('submit',async e=>{
 });
 let pendingLocation;
 for(const type of ['input','change'])view.addEventListener(type,event=>{const form=event.target.closest?.('#zakat-form');if(form)tools.updateZakat(form);});
-view.addEventListener('change',event=>{if(biz.handleChange(event.target)===true)render();});
+view.addEventListener('change',event=>{if(biz.handleChange(event.target)===true)render();backup.handleChange(event.target);});
+view.addEventListener('input',event=>{const form=event.target.closest?.('#murabaha-check');if(form)tools.updateMurabahaCheck(form);});
 view.addEventListener('submit',event=>{
   if(extras.handleSubmit(event.target)){event.preventDefault();return;}
   const bizForm=biz.handleSubmit(event.target);
@@ -378,8 +384,8 @@ window.addEventListener('hashchange',event=>{
   const previous=new URL(event.oldURL).hash;
   if(!previous.startsWith('#product/')&&!location.hash.startsWith('#product/'))productReturn=null;
   if(location.hash==='#catalog'&&!previous.startsWith('#product/')&&previous!=='#saved')catalogFilters=initialFilters();
-  pendingLocation=null;say('');window.scrollTo(0,0);render();extras.compareTray();});
+  pendingLocation=null;say('');window.scrollTo(0,0);render();if(shopOpen)extras.compareTray();});
 if(globalThis.Capacitor?.isNativePlatform?.()&&!location.hash&&!savedProfile().name)history.replaceState(null,'','#onboarding');
 render();
-extras.compareTray();
+if(shopOpen)extras.compareTray();
 startLiveUpdates(extras.updateText);

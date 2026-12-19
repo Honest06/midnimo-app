@@ -1,5 +1,6 @@
 import {ui,tr,language} from './i18n.js';
 import {esc} from './labels.js';
+import {shopOpen,leadsToShop} from './features.js';
 
 const fallback={title:'Maalgelinta Midnimo',copy:'Maalgelin waafaqsan Shareecada.',cta:'Eeg adeegyada',destination:'#services'};
 const promotionsTitle='Dalabyo & Ogeysiisyo';
@@ -45,7 +46,7 @@ export function createCampaignView(view,fetchCampaigns,route){
     picture.append(player);
     player.play().catch(()=>{if(video===player)stopVideo();});
   }
-  const active=placement=>items.filter(item=>item.placement===placement&&(!item.ends||Date.parse(item.ends)>Date.now()));
+  const active=placement=>items.filter(item=>item.placement===placement&&(shopOpen||!leadsToShop(item.destination))&&(!item.ends||Date.parse(item.ends)>Date.now()));
   function paint(){
     const hero=view.querySelector('#campaign-hero');
     const promotions=view.querySelector('#home-promotions, #all-promotions');

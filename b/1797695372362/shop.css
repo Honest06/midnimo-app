@@ -371,3 +371,27 @@ html[dir=rtl] .home-request>.icon,html[dir=rtl] .home-branch>.icon{transform:sca
 .biz-check{display:flex!important;gap:8px;align-items:flex-start;line-height:1.4;margin-bottom:10px}
 .biz-check input{width:20px;height:20px;flex:none;margin-top:1px}
 .biz-reset{color:#a12b2b;margin:8px 0 20px}
+/* v18 */
+.biz-wide-link{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 14px;margin:0 0 10px;border-radius:16px;background:#fff;border:1px solid var(--line,#e1e8e9);color:inherit;text-decoration:none;min-height:44px}
+.biz-wide-link:not(:has(.icon)){grid-template-columns:1fr}
+.biz-wide-link .icon{width:22px;height:22px;color:#0b3d5c}
+.biz-wide-link strong{display:block;font-size:.92rem}.biz-wide-link small{display:block;font-size:.78rem;color:var(--muted,#526472)}
+.biz-alert{display:block;padding:10px 14px;margin:0 0 10px;border-radius:12px;background:#fdf3d7;color:#7a5a06;text-decoration:none;font-weight:650}
+.biz-tiles a:nth-child(4)>span{background:#f1e6fb;color:#5b2d82}
+.biz-export{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.biz-export small{color:var(--muted,#526472);font-size:.76rem}
+.biz-stock{display:grid;gap:8px;margin:10px 0}
+.biz-stock article.low{border-inline-start:4px solid #e0a43a}
+.biz-stock-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.biz-stock h3{margin:0;font-size:.98rem;overflow-wrap:anywhere}
+.biz-stock p{margin:6px 0;font-size:.86rem}
+.biz-badge{flex:none;padding:3px 9px;border-radius:12px;background:#fdf3d7;color:#7a5a06;font-size:.74rem;font-weight:700}
+.biz-stock-qty{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.biz-stock-qty label{display:grid;gap:4px;font-size:.8rem;flex:1 1 120px}
+.biz-stock-qty input{min-height:40px}
+.hawl-next{display:grid;gap:2px;padding:12px;border-radius:12px;background:#e4f3e9;margin:0 0 12px}
+.hawl-next small{color:var(--muted,#526472)}.hawl-next strong{font-size:1.05rem}
+.hawl-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+[data-zakat-fill]{margin-bottom:8px}
+.backup-file{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;cursor:pointer}
+.backup-file:focus-within{outline:2px solid #0b3d5c;outline-offset:2px}
