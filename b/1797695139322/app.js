@@ -9,6 +9,8 @@ import { createCampaignView } from './campaigns.js';
 import * as extras from './extras.js';
 import {homePage as homeV15,decorateHome} from './home.js';
 import * as tools from './tools.js';
+import * as biz from './business.js';
+import * as backup from './backup.js';
 import {startLiveUpdates} from './live-update.js';
 
 const view=document.querySelector('#view');
@@ -155,7 +157,7 @@ async function render(useCatalog=false) {
   const [active,sub]=route().split('/');
   if(active!=='home')campaigns.leave();
   view.dataset.page=active;
-  const selected=({service:'services',product:'catalog',orders:'help',onboarding:'profile',saved:'catalog',compare:'catalog','whats-new':'profile',zakat:'home',goals:'home','murabaha-guide':'home','my-requests':'help',about:'help',promotions:'home'})[active]||active;
+  const selected=({service:'services',product:'catalog',orders:'help',onboarding:'profile',saved:'catalog',compare:'catalog','whats-new':'profile',zakat:'home',goals:'home','murabaha-guide':'home',business:'home',backup:'profile','my-requests':'help',about:'help',promotions:'home'})[active]||active;
   for(const link of document.querySelectorAll('[data-nav]')) {
     if(link.dataset.nav===selected)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -170,11 +172,13 @@ async function render(useCatalog=false) {
     if(active==='home'){view.innerHTML=homeV15();campaigns.show();
       decorateHome(view,async()=>products.length?products:(products=await api(auth,'products?summary=1')),readList(savedItemsKey));}
     else if(active==='onboarding'){if(dialog.open)dialog.close();onboarding.open();}
-    else if(active==='profile')view.innerHTML=sub==='edit'?profilePage():profileSummary()+extras.updatesPanel();
+    else if(active==='profile')view.innerHTML=sub==='edit'?profilePage():profileSummary()+'<a class="biz-wide-link" href="#backup"><span><strong>'+backup.t0('Your records on this phone')+'</strong><small>'+backup.t0('Save backup file')+' · '+backup.t0('Restore from a file')+'</small></span></a>'+extras.updatesPanel();
     else if(active==='compare')view.innerHTML=extras.comparePage(products);
     else if(active==='zakat'){view.innerHTML=tools.zakatPage();tools.updateZakat(view.querySelector('#zakat-form'));}
     else if(active==='goals')view.innerHTML=tools.goalsPage(sub?products.find(p=>p.id===sub):null);
     else if(active==='murabaha-guide')view.innerHTML=tools.murabahaGuide();
+    else if(active==='backup')view.innerHTML=backup.backupPage();
+    else if(active==='business'){view.innerHTML=biz.page(sub);biz.syncEntryForm(view.querySelector('#biz-entry'));}
     else if(active==='whats-new'){const html=await extras.whatsNewPage();if(stamp!==renderId)return;view.innerHTML=html;}
     else if(active==='promotions'){view.innerHTML='<a class="back-link" href="#home">‹ '+ui('Home')+'</a><div id="all-promotions"></div>';campaigns.show();}
     else if(active==='services') view.innerHTML=servicesPage();
@@ -228,6 +232,8 @@ session.addEventListener('click',async ()=>{
 });
 document.addEventListener('click',async e=>{
   if(tools.handleToolClick(e.target)){render();return;}
+  if(backup.handleClick(e.target))return;
+  const bizClick=biz.handleClick(e.target);if(bizClick){if(bizClick===true)render();return;}
   if(await extras.handleClick(e.target,()=>render(),say))return;
   const b=e.target.closest('button');if(!b)return;
   const {category:filter,buy,register}=b.dataset;
@@ -306,8 +312,12 @@ dialog.addEventListener('submit',async e=>{
 });
 let pendingLocation;
 for(const type of ['input','change'])view.addEventListener(type,event=>{const form=event.target.closest?.('#zakat-form');if(form)tools.updateZakat(form);});
+view.addEventListener('change',event=>{if(biz.handleChange(event.target)===true)render();backup.handleChange(event.target);});
+view.addEventListener('input',event=>{const form=event.target.closest?.('#murabaha-check');if(form)tools.updateMurabahaCheck(form);});
 view.addEventListener('submit',event=>{
   if(extras.handleSubmit(event.target)){event.preventDefault();return;}
+  const bizForm=biz.handleSubmit(event.target);
+  if(bizForm){event.preventDefault();if(bizForm===true)render();return;}
   const tool=tools.handleToolSubmit(event.target);
   if(tool){event.preventDefault();if(tool===true)render();return;}
   if(event.target.id!=='customer-profile')return;

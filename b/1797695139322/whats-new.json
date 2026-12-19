@@ -1,5 +1,52 @@
 [
   {
+    "version": "18",
+    "date": "2026-12-19",
+    "items": [
+      {
+        "en": "Stock count in Business Hub: quantities, cost and selling prices, stock value, margin per item and low-stock warnings.",
+        "so": "Tirinta alaabta ee Xarunta Ganacsadaha: tirada, qiimaha soo iibsiga iyo iibka, qiimaha alaabta, faaiidada shay kasta iyo digniinta alaabta sii dhammaanaysa.",
+        "ar": "جرد البضاعة في مركز التاجر: الكميات والتكلفة وأسعار البيع وقيمة المخزون وهامش كل صنف وتنبيهات النفاد."
+      },
+      {
+        "en": "Export your business records as a CSV file for Excel, and back up or restore all your records from Profile.",
+        "so": "Diiwaannada ganacsiga u soo saar fayl CSV ah oo Excel ah, oo Profile-ka ka kaydi ama ka soo celi dhammaan diiwaannadaada.",
+        "ar": "صدّر قيود نشاطك كملف CSV لبرنامج Excel، وانسخ سجلاتك احتياطيًا أو استعدها من الملف الشخصي."
+      },
+      {
+        "en": "Zakat: save your zakat date to see the next one in the Hijri calendar, and fill stock and money owed from Business Hub.",
+        "so": "Sako: kaydi taariikhda sakadaada si aad u aragto tan xigta oo hijri ah, oo alaabta iyo deynta ka buuxi Xarunta Ganacsadaha.",
+        "ar": "الزكاة: احفظ تاريخ زكاتك لترى الموعد القادم بالتقويم الهجري، واملأ البضاعة والديون من مركز التاجر."
+      },
+      {
+        "en": "Murabaha: check the instalments in your offer or contract.",
+        "so": "Murabaha: hubi qaybaha lacag-bixinta ee dalabkaaga ama heshiiskaaga.",
+        "ar": "المرابحة: تحقّق من أقساط العرض أو العقد."
+      }
+    ]
+  },
+  {
+    "version": "17",
+    "date": "2026-12-19",
+    "items": [
+      {
+        "en": "Business Hub for traders: record daily sales, credit sales, payments, stock and expenses, and see this month’s profit.",
+        "so": "Xarunta Ganacsadaha: diiwaangeli iibka maalinlaha, iibka deynta, lacag-celinta, alaabta iyo kharashka, oo arag faaiidada bishan.",
+        "ar": "مركز التاجر: سجّل المبيعات اليومية والبيع بالآجل والدفعات والبضاعة والمصروفات، واطّلع على ربح هذا الشهر."
+      },
+      {
+        "en": "Books check-up: a simple audit of the month with a six-month chart, findings and a good-practice checklist.",
+        "so": "Hubinta buugaagta: xisaab-xir fudud oo bisha ah oo leh shaxda lix bilood, natiijooyin iyo liiska dhaqamada wanaagsan.",
+        "ar": "مراجعة الدفاتر: تدقيق بسيط للشهر مع رسم لستة أشهر ونتائج وقائمة ممارسات جيدة."
+      },
+      {
+        "en": "Business tips, including honest-trade guidance. Records stay on your phone.",
+        "so": "Talooyin ganacsi, oo ay ku jiraan hanuunka ganacsiga daacadda ah. Diiwaannadu waxay ku jiraan telefoonkaaga.",
+        "ar": "نصائح تجارية، منها إرشادات التجارة الأمينة. تبقى السجلات على هاتفك."
+      }
+    ]
+  },
+  {
     "version": "16",
     "date": "2026-12-18",
     "items": [

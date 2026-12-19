@@ -6,6 +6,7 @@ import {esc} from './labels.js';
 import {services,branches} from './company.js';
 import {productCard} from './customer-views.js';
 import {toolsSection} from './tools.js';
+import {homeCard as businessCard} from './business.js';
 
 const words = {
   'Subax wanaagsan': ['Good morning', 'صباح الخير'],
@@ -89,6 +90,7 @@ export function homePage() {
       [['#services', 'apply', 'Codso maalgelin'], ['#catalog', 'shop', 'E‑Fursad'], ['#my-requests', 'list', 'Codsiyadayda'], ['#help', 'pin', 'Laamaha']]
         .map(([href, glyph, label]) => '<a href="' + href + '"><span>' + icon(glyph) + '</span>' + h(label) + '</a>').join('') +
       '</nav></section>' +
+    businessCard() +
     '<div id="campaign-hero" class="home-banner"></div>' +
     (request ? '<a class="home-request" href="#my-requests"><span class="home-request-icon">' + icon('doc') + '</span><span><small>' + h('Codsigaagii ugu dambeeyay') + ' · ' + h('Codsi tijaabo ah') + '</small>' +
       '<strong>' + (service ? esc(localizedService(service).title) : h('Codsiyadayda')) + '</strong>' +
